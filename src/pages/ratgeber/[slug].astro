@@ -14,7 +14,7 @@ import { site, seiten } from '../../config/site';
 import { artikelModule, artikel, artikelPfad, themen, themaPfad, aufmacher, seitentitelVon, weiterlesenFuer, journalLinkAus } from '../../config/ratgeber';
 import { artikelDaten } from '../../config/strukturierteDaten';
 // Aquarell-Porträt nach Christines Foto (von Christine erstellt und freigegeben, 16.11.2026)
-import portraet from '../../assets/portraet-christine-aquarell.jpg';
+import portraet from '../../assets/portraet-christine-4x5.jpg';
 
 export function getStaticPaths() {
   return artikelModule.map(({ slug }) => ({ params: { slug } }));
@@ -126,7 +126,7 @@ const sprungziele = [
 
         <div class="autorin">
           <div class="autorin__foto">
-            <Image src={portraet} alt="Christine Achmus als Aquarell-Porträt vor einer mediterranen Terrasse" widths={[200, 340]} sizes="170px" />
+            <Image src={portraet} alt="Porträt von Christine Achmus" widths={[200, 340]} sizes="170px" />
           </div>
           <div>
             <p class="label">Über die Autorin</p>

@@ -13,8 +13,9 @@ import JournalKarte from '../../components/JournalKarte.astro';
 import TryALifeKarte from '../../components/TryALifeKarte.astro';
 import { site } from '../../config/site';
 import { themen, artikel, artikelPfad, themaPfad, aufmacher } from '../../config/ratgeber';
-import kopfBild from '../../assets/ratgeber/magazin-kopf.jpg';
-import portraet from '../../assets/portraet-christine-aquarell.jpg';
+// Fotos statt Aquarell im Ratgeber (Christine, 30.11.2026), Kopf: Unsplash Nr. 2 (Christine, 05.12.2026)
+import kopfBild from '../../assets/ratgeber/magazin-kopf-zitronen.jpg';
+import portraet from '../../assets/portraet-christine-4x5.jpg';
 
 const neuester = artikel[0];
 const neuesterBild = neuester ? aufmacher[neuester.slug] : undefined;
@@ -41,14 +42,14 @@ const datum = (d: string) => new Date(d).toLocaleDateString('de-DE', { day: 'num
             mit Übungen, die du sofort ausprobieren kannst.
           </p>
           <p class="mkopf__von">
-            <Image class="mkopf__portraet" src={portraet} alt="Christine Achmus als Aquarell-Porträt" widths={[64, 128]} sizes="56px" />
+            <Image class="mkopf__portraet" src={portraet} alt="Porträt von Christine Achmus" widths={[64, 128]} sizes="56px" />
             <span>Von {site.inhaberin}, {site.rolle}</span>
           </p>
         </div>
         <div class="mkopf__bild">
           <Image
             src={kopfBild}
-            alt="Aquarell einer Terrasse über dem Meer im Abendlicht mit Treppe, Booten und Zitronenzweig"
+            alt="Vier Zitronen auf Packpapier und weißem Tisch, daneben ein Glas Weißwein und ein Messer"
             widths={[420, 640, 900]}
             sizes="(min-width: 960px) 420px, 100vw"
             loading="eager"

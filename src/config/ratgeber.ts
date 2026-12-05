@@ -9,7 +9,9 @@
 import type { ImageMetadata } from 'astro';
 import type { VorlageId } from './site';
 import bildJahresrueckblick from '../assets/ratgeber/thema-jahresrueckblick.png';
-import bildOrientierung from '../assets/ratgeber/thema-orientierung.jpg';
+// Rubrikbilder als Fotos (Unsplash, Variante A, Christine, 05.12.2026)
+import fotoJahresrueckblick from '../assets/ratgeber/thema-jahresrueckblick-foto.jpg';
+import bildOrientierung from '../assets/ratgeber/thema-orientierung-foto.jpg';
 import bildDranbleiben from '../assets/ratgeber/thema-dranbleiben.jpg';
 import aufmacherJahresrueckblick from '../assets/ratgeber/aufmacher-jahresrueckblick.jpg';
 import aufmacherVergleich from '../assets/leben/weg-tal.jpg';
@@ -20,15 +22,15 @@ export const themen = [
     id: 'jahresrueckblick',
     label: 'Jahresrückblick und Neuanfang',
     beschreibung: 'Wenn du dein Jahr abschließen und mit einem klaren Bild ins nächste gehen willst.',
-    bild: bildJahresrueckblick,
-    bildAlt: 'Aquarell eines Wandkalenders aus Papier mit Zitronenblüte',
+    bild: fotoJahresrueckblick,
+    bildAlt: 'Getrocknete Gräser und Eukalyptus in einem offenen Briefumschlag aus Packpapier',
   },
   {
     id: 'orientierung',
     label: 'Orientierung und Lebensziele',
     beschreibung: 'Wenn dein Leben funktioniert, sich aber nicht mehr ganz nach deinem eigenen anfühlt.',
     bild: bildOrientierung,
-    bildAlt: 'Aquarell einer Terrasse mit Kompass und Globus über einem See',
+    bildAlt: 'Gewundene Straße durch hügelige Felder im Abendlicht',
   },
   {
     id: 'dranbleiben',
