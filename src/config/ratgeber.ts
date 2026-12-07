@@ -12,6 +12,7 @@ import bildJahresrueckblick from '../assets/ratgeber/thema-jahresrueckblick.png'
 // Rubrikbilder als Fotos (Unsplash, Variante A, Christine, 05.12.2026)
 import fotoJahresrueckblick from '../assets/ratgeber/thema-jahresrueckblick-foto.jpg';
 import bildOrientierung from '../assets/ratgeber/thema-orientierung-foto.jpg';
+// Rubrik Dranbleiben: Unsplash Nr. 59 (Christine, 07.12.2026)
 import bildDranbleiben from '../assets/ratgeber/thema-dranbleiben.jpg';
 import aufmacherJahresrueckblick from '../assets/ratgeber/aufmacher-jahresrueckblick.jpg';
 import aufmacherVergleich from '../assets/leben/weg-tal.jpg';
@@ -37,7 +38,7 @@ export const themen = [
     label: 'Dranbleiben und Gewohnheiten',
     beschreibung: 'Wenn deine Vorhaben im Alltag immer wieder versanden.',
     bild: bildDranbleiben,
-    bildAlt: 'Aquarell einer sonnigen Steintreppe zwischen Häusern mit Blumen',
+    bildAlt: 'Zwei Hände formen auf einer bemehlten Arbeitsfläche einen Brotteig',
   },
 ] as const;
 
