@@ -2,8 +2,8 @@
 /**
  * Datenschutzerklärung. ENTWURF, fachlich zu prüfen (nur hier im Code vermerkt, nicht auf der Seite): vor dem Livegang von einer Fachperson prüfen lassen.
  * Abgestimmt auf den tatsächlichen technischen Aufbau, Stand 19.10.2026:
- * statische Seite bei Netlify, lokale Schriften, keine Cookies, keine Analyse, Leistungsmessung von Netlify nur mit Einwilligung
- * (Entscheidung im Web-Speicher des Browsers, siehe `messung` in src/config/site.ts),
+ * statische Seite bei Netlify, lokale Schriften, keine Cookies, keine Analyse und keine Messung (seit 07.12.2026: HeyCatch beendet,
+ * Netlify-Messung gesperrt, kein Einwilligungshinweis mehr; ENTWURF, fachlich zu prüfen),
  * E-Mail über IONOS, Interessentenliste über Brevo (Double-Opt-in, ohne Öffnungs- und Klickmessung),
  * digitale Produkte über Digistore24 als Wiederverkäufer (seit 21.11.2026 auch das Workbook als PDF; die Bestellung des gedruckten
  * Workbooks per E-Mail entfällt). Seit 21.11.2026 trägt die Edge Function digistore-ipn Käuferinnen in die Brevo-Listen
@@ -60,8 +60,7 @@ import { site } from '../config/site';
 
       <h2>Kurz zusammengefasst</h2>
       <p>
-        Diese Website setzt keine Cookies und verwendet keine Analyse- oder Werbedienste. Nur wenn du zustimmst, misst mein Hoster Netlify,
-        wie schnell die Seiten laden. Schriften und Bilder liegen auf dem eigenen Server. Personenbezogene Daten verarbeite ich nur, soweit das für die Auslieferung der Website nötig ist,
+        Diese Website setzt keine Cookies und verwendet keine Analyse-, Mess- oder Werbedienste. Schriften und Bilder liegen auf dem eigenen Server. Personenbezogene Daten verarbeite ich nur, soweit das für die Auslieferung der Website nötig ist,
         oder wenn du mir schreibst, dich in die Interessentenliste einträgst oder etwas bestellst.
       </p>
       <p>
@@ -81,57 +80,6 @@ import { site } from '../config/site';
         können dabei in die USA übermittelt werden. Netlify ist nach dem EU-US Data Privacy Framework zertifiziert, auf dessen Grundlage die
         EU-Kommission ein angemessenes Datenschutzniveau festgestellt hat (Artikel 45 DSGVO). Die Protokolle speichert Netlify nur so lange, wie
         es für Betrieb und Sicherheit erforderlich ist.
-      </p>
-
-      <!-- HeyCatch ergänzt am 20.11.2026; Angaben aus heycatch.ai/privacy, heycatch.ai/dpa und dem SDK 0.8.5. Fachlich zu prüfen. -->
-      <h2 id="messung">Messung der Nutzung und der Ladezeiten</h2>
-      <p>
-        Auf dieser Website laufen zwei Messungen: Der Dienst HeyCatch zeigt mir, welche Seiten besucht und welche Links und Schaltflächen
-        angeklickt werden. Netlify misst, wie schnell die Seiten laden. Beide laufen nur, wenn du im Hinweis am unteren Bildschirmrand
-        „Zulassen“ wählst. Ohne deine Zustimmung schickt dein Browser keine Messdaten und es wird nichts dafür in deinem Browser gespeichert.
-      </p>
-
-      <h3>Nutzungsmessung mit HeyCatch</h3>
-      <p>
-        Anbieterin ist die HeyCatch, Inc., 1111B S Governors Ave STE 59736, Dover, DE 19904, USA. Mit deiner Zustimmung übermittelt dein
-        Browser die aufgerufenen Seiten, die Seite, von der du kommst, Klicks auf Links und Schaltflächen, Browser, Betriebssystem, Gerätetyp und
-        Bildschirmgröße. Damit mehrere Aufrufe zusammengefasst werden können, speichert HeyCatch eine zufällige Kennung als Cookie und im
-        Speicher deines Browsers, beides für höchstens ein Jahr.
-      </p>
-      <p>
-        Deine IP-Adresse wird bei der Übertragung technisch mitgeschickt, ich habe aber eingestellt, dass HeyCatch sie nicht speichert und
-        daraus keinen Ort ableitet. Eingaben in Formularfeldern und Aufzeichnungen deiner Bildschirmnutzung werden nicht erfasst. Ich nutze
-        die Auswertung, um zu verstehen, welche Inhalte hilfreich sind und wo die Website verbessert werden muss.
-      </p>
-      <p>
-        Rechtsgrundlage ist deine Einwilligung (§ 25 Absatz 1 TDDDG, Artikel 6 Absatz 1 Buchstabe a DSGVO). HeyCatch verarbeitet die Daten in
-        meinem Auftrag auf Grundlage eines Vertrags zur Auftragsverarbeitung (Artikel 28 DSGVO) in den USA. HeyCatch ist nicht nach dem EU-US
-        Data Privacy Framework zertifiziert; für die Übermittlung gelten die Standardvertragsklauseln der EU-Kommission (Artikel 46 Absatz 2
-        Buchstabe c DSGVO). HeyCatch speichert die Daten, solange ich den Dienst nutze, und löscht oder anonymisiert sie spätestens zwei
-        Monate nach dem Ende meines Vertrags.
-      </p>
-
-      <h3>Ladezeiten durch Netlify</h3>
-      <p>
-        Netlify bietet eine Messung an, die zeigt, wie schnell die Seiten bei Besucherinnen laden.
-      </p>
-      <p>
-        Mit deiner Zustimmung übermittelt dein Browser bei jedem Seitenaufruf die aufgerufene Adresse, dein Betriebssystem, die Größe deines
-        Bildschirms und technische Ladezeiten an Netlify, Inc. Dabei wird auch deine IP-Adresse übertragen. Cookies werden nicht gesetzt.
-        Ich sehe nur zusammengefasste Werte und kann sie keiner Person zuordnen. Rechtsgrundlage ist deine Einwilligung (§ 25 Absatz 1 TDDDG,
-        Artikel 6 Absatz 1 Buchstabe a DSGVO). Für die Übermittlung in die USA gilt das oben zum Hosting Gesagte.
-      </p>
-      <p>
-        Damit die Website deine Entscheidung nicht bei jedem Aufruf neu erfragt, speichert sie im Speicher deines Browsers einen Eintrag mit
-        „ja“ oder „nein“ und dem Zeitpunkt. Dieser Eintrag bleibt auf deinem Gerät und wird nicht übertragen. Er ist für die Verwaltung deiner
-        Einwilligung erforderlich (§ 25 Absatz 2 Nummer 2 TDDDG). Sobald du zugestimmt oder abgelehnt hast, legt auch HeyCatch einen solchen
-        Eintrag an. Widerrufst du deine Einwilligung, wird die Kennung von HeyCatch aus deinem Browser gelöscht. Nach einem Jahr fragt die
-        Website erneut.
-      </p>
-      <p>
-        Du kannst deine Einwilligung jederzeit für die Zukunft widerrufen:
-        <button class="recht__knopf" type="button" data-einwilligung-oeffnen>Messung zulassen oder ablehnen</button>.
-        Den Eintrag kannst du auch löschen, indem du die Websitedaten in deinem Browser entfernst.
       </p>
 
       <h2>Kontakt per E-Mail</h2>
@@ -315,15 +263,6 @@ import { site } from '../config/site';
     font-size: clamp(44px, 6vw, 72px);
     margin-bottom: 0.4em;
     hyphens: manual;
-  }
-  .recht__knopf {
-    padding: 0;
-    background: none;
-    border: 0;
-    font: inherit;
-    color: var(--terrakotta-tief);
-    text-decoration: underline;
-    cursor: pointer;
   }
   .recht h2 {
     font-size: clamp(26px, 2.6vw, 34px);
