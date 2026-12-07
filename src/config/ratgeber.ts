@@ -15,7 +15,8 @@ import bildOrientierung from '../assets/ratgeber/thema-orientierung-foto.jpg';
 // Rubrik Dranbleiben: Unsplash Nr. 59 (Christine, 07.12.2026)
 import bildDranbleiben from '../assets/ratgeber/thema-dranbleiben.jpg';
 import aufmacherJahresrueckblick from '../assets/ratgeber/aufmacher-jahresrueckblick.jpg';
-import aufmacherVergleich from '../assets/leben/weg-tal.jpg';
+// Aufmacher Vergleich: Unsplash Nr. 103, Schrift auf Notizbuch und Laptop retuschiert (Christine, 07.12.2026)
+import aufmacherVergleich from '../assets/ratgeber/aufmacher-vergleich.jpg';
 import aufmacherLebensrad from '../assets/ratgeber/aufmacher-lebensrad.jpg';
 
 export const themen = [
@@ -60,7 +61,7 @@ export const aufmacher: Record<string, { bild: ImageMetadata; alt: string }> = {
   },
   'selbstcoaching-vergleich': {
     bild: aufmacherVergleich,
-    alt: 'Aquarell eines mediterranen Tals mit einem gewundenen Weg zwischen Olivenbäumen',
+    alt: 'Aufgeklappter Laptop und ein rosafarbenes Notizbuch mit Stift auf einem runden weißen Tisch, daneben Pampasgras und eine Tasse',
   },
 };
 
