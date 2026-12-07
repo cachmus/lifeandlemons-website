@@ -8,7 +8,6 @@
  */
 import type { ImageMetadata } from 'astro';
 import type { VorlageId } from './site';
-import bildJahresrueckblick from '../assets/ratgeber/thema-jahresrueckblick.png';
 // Rubrikbilder als Fotos (Unsplash, Variante A, Christine, 05.12.2026)
 import fotoJahresrueckblick from '../assets/ratgeber/thema-jahresrueckblick-foto.jpg';
 import bildOrientierung from '../assets/ratgeber/thema-orientierung-foto.jpg';
@@ -18,6 +17,7 @@ import aufmacherJahresrueckblick from '../assets/ratgeber/aufmacher-jahresrueckb
 // Aufmacher Vergleich: Unsplash Nr. 103, Schrift auf Notizbuch und Laptop retuschiert (Christine, 07.12.2026)
 import aufmacherVergleich from '../assets/ratgeber/aufmacher-vergleich.jpg';
 import aufmacherLebensrad from '../assets/ratgeber/aufmacher-lebensrad.jpg';
+import aufmacherNeujahrsvorsaetze from '../assets/ratgeber/aufmacher-neujahrsvorsaetze.jpg';
 
 export const themen = [
   {
@@ -54,10 +54,11 @@ export const aufmacher: Record<string, { bild: ImageMetadata; alt: string }> = {
     bild: aufmacherLebensrad,
     alt: 'Lebensrad-Vorlage mit neun Bereichen, als Beispiel ausgefüllt, mit einem Zitronenzweig am Rand',
   },
-  // Vorläufig das Themenbild (Wandkalender mit Zitronenblüte, 25.11.2026); eigenes Aufmacherbild zur Wahl durch Christine
+  // Die Journalseite mit der Who-to-be-Liste statt des Themenbilds, wie beim Lebensrad (07.12.2026);
+  // erste Zeile mit einem Satz aus Christines eigener Liste im Artikel, Zitronenzweig aus dem Journal
   neujahrsvorsaetze: {
-    bild: bildJahresrueckblick,
-    alt: 'Aquarell eines Wandkalenders aus Papier mit Zitronenblüte',
+    bild: aufmacherNeujahrsvorsaetze,
+    alt: 'Journalseite „Deine Who-to-be-Liste“ mit Satzanfängen, in der ersten Zeile ergänzt: Ich bin jemand, der Fremde mit einem Lächeln begrüßt',
   },
   'selbstcoaching-vergleich': {
     bild: aufmacherVergleich,
