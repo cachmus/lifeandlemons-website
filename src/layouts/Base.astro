@@ -6,7 +6,6 @@ import { pruefeAngebote } from '../config/angebote';
 import { seitenDaten, type SeitenAngaben, grunddaten, organisationDaten } from '../config/strukturierteDaten';
 import BewertungsHinweis from '../components/BewertungsHinweis.astro';
 import Logo from '../components/Logo.astro';
-import Einwilligung from '../components/Einwilligung.astro';
 import Hinweisleiste from '../components/Hinweisleiste.astro';
 
 interface Props {
@@ -102,22 +101,18 @@ if (!g.__angeboteGeprueft) {
     {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
     <!--
       Sperre für die Leistungsmessung von Netlify (siehe `messung` in src/config/site.ts).
-      Muss vor allen anderen Skripten laufen: Übertragungen an den Messdienst werden verworfen,
-      solange keine gültige Einwilligung gespeichert ist.
+      Muss vor allen anderen Skripten laufen. Seit dem Ende von HeyCatch gibt es keinen Hinweis zur Einwilligung mehr
+      (Christine, 07.12.2026), deshalb verwirft sie Übertragungen an den Messdienst immer.
     -->
     <script is:inline define:vars={{ messung }}>
       (function () {
-        function erlaubt() {
-          try {
-            var teile = (localStorage.getItem(messung.speicherSchluessel) || '').split(':');
-            return teile[0] === 'ja' && Date.now() - Number(teile[1]) < messung.gueltigTage * 86400000;
-          } catch (e) {
-            return false;
-          }
-        }
+        // Frühere Entscheidung zur Messung aus dem Browser entfernen, sie wird nicht mehr gebraucht
+        try {
+          localStorage.removeItem(messung.alterSpeicherSchluessel);
+        } catch (e) {}
         function gesperrt(ziel) {
           var adresse = ziel && ziel.url ? ziel.url : String(ziel);
-          return adresse.indexOf(messung.host) !== -1 && !erlaubt();
+          return adresse.indexOf(messung.host) !== -1;
         }
         var holen = window.fetch;
         if (holen) {
@@ -190,18 +185,13 @@ if (!g.__angeboteGeprueft) {
             {fussnavigation.map((punkt) => <li><a href={punkt.href}>{punkt.label}</a></li>)}
             <li><a href={site.instagram.url} rel="noopener me">Instagram</a></li>
             {site.linkedin && <li><a href={site.linkedin} rel="noopener me">LinkedIn</a></li>}
-            <li><button class="fuss__knopf" type="button" data-einwilligung-oeffnen>Messung zulassen oder ablehnen</button></li>
           </ul>
         </nav>
       </div>
     </footer>
 
-    <Einwilligung />
-
     <script>
       import { starteBewegung } from '../scripts/bewegung';
-      // Nutzungsmessung mit HeyCatch; sendet erst nach „Zulassen“ im Hinweis (src/scripts/analytics.ts)
-      import '../scripts/analytics';
       starteBewegung();
     </script>
   </body>
@@ -372,22 +362,6 @@ if (!g.__angeboteGeprueft) {
     text-decoration-color: var(--terrakotta-hell);
   }
 
-  .fuss__knopf {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0;
-    background: none;
-    border: 0;
-    font: inherit;
-    color: var(--kalk);
-    text-decoration: underline;
-    text-decoration-color: var(--terrakotta-hell);
-    cursor: pointer;
-  }
-
-  .fuss__knopf:hover,
-  .fuss__knopf:focus-visible,
   .fuss__links a:hover,
   .fuss__links a:focus-visible {
     color: var(--terrakotta-hell);

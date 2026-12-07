@@ -233,23 +233,15 @@ export function anfrageLink(betreff: string, text?: string): string {
 }
 
 /**
- * Einwilligung in die Messung. Seit 20.11.2026 gilt sie gemeinsam für HeyCatch (Nutzung, src/scripts/analytics.ts)
- * und für die Leistungsmessung von Netlify. Der Hinweis erscheint immer, solange keine gültige Entscheidung gespeichert ist.
+ * Keine Messung auf der Website (Christine, 07.12.2026): HeyCatch ist gekündigt und läuft am 17.12.2026 aus,
+ * den Hinweis zur Einwilligung gibt es nicht mehr. Davor: HeyCatch und Netlify-Messung nur mit Einwilligung (20.11. und 19.10.2026).
  *
- * Leistungsmessung von Netlify („Real User Monitoring“), nur mit Einwilligung (entschieden 19.10.2026).
- *
- * Netlify fügt das Messskript auf der Live-Seite selbst ein, die Website kann das Laden nicht verhindern.
- * Deshalb hält ein kleines Skript im <head> (Base.astro) jede Übertragung an `host` zurück, bis die Besucherin
- * im Hinweis „Zulassen“ gewählt hat. Ohne Einwilligung verlässt keine Messung den Browser.
- *
- * Geprüft am 19.10.2026: Das Skript sendet Seitenadresse, Betriebssystem, Bildschirmgröße und Ladezeiten
- * an `host`, setzt keine Cookies und speichert nichts im Browser. Ändert Netlify die Zieladresse,
- * muss `host` angepasst werden, sonst greift die Sperre nicht.
+ * Netlify fügt das Skript seiner Leistungsmessung („Real User Monitoring“) auf der Live-Seite selbst ein, solange sie im
+ * Netlify-Dashboard eingeschaltet ist. Ein kleines Skript im <head> (Base.astro) verwirft deshalb jede Übertragung an `host`.
+ * Ändert Netlify die Zieladresse, muss `host` angepasst werden. Am sichersten ist, die Messung im Dashboard abzuschalten.
  */
 export const messung = {
   host: 'ingesteer.services-prod.nsvcs.net',
-  /** Hier merkt sich der Browser die Entscheidung („ja:<Zeitpunkt>“ oder „nein:<Zeitpunkt>“) */
-  speicherSchluessel: 'lifeandlemons-einwilligung-messung',
-  /** Nach dieser Zeit wird erneut gefragt */
-  gueltigTage: 365,
+  /** Hier lag bis Dezember 2026 die Entscheidung zur Messung; wird beim nächsten Besuch gelöscht */
+  alterSpeicherSchluessel: 'lifeandlemons-einwilligung-messung',
 } as const;
