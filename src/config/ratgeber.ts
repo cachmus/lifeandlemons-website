@@ -18,6 +18,8 @@ import aufmacherJahresrueckblick from '../assets/ratgeber/aufmacher-jahresrueckb
 import aufmacherVergleich from '../assets/ratgeber/aufmacher-vergleich.jpg';
 import aufmacherLebensrad from '../assets/ratgeber/aufmacher-lebensrad.jpg';
 import aufmacherNeujahrsvorsaetze from '../assets/ratgeber/aufmacher-neujahrsvorsaetze.jpg';
+// Aufmacher Wer will ich sein: Unsplash Nr. 89 (Spiegel mit Trockenblumen), Christine, 08.12.2026
+import aufmacherWerWillIchSein from '../assets/ratgeber/aufmacher-wer-will-ich-sein.jpg';
 
 export const themen = [
   {
@@ -59,6 +61,10 @@ export const aufmacher: Record<string, { bild: ImageMetadata; alt: string }> = {
   neujahrsvorsaetze: {
     bild: aufmacherNeujahrsvorsaetze,
     alt: 'Journalseite „Deine Who-to-be-Liste“ mit Satzanfängen, in der ersten Zeile ergänzt: Ich bin jemand, der Fremde mit einem Lächeln begrüßt',
+  },
+  'wer-will-ich-sein': {
+    bild: aufmacherWerWillIchSein,
+    alt: 'Goldgerahmter Spiegel an einer hellen Wand, darin spiegelt sich ein Strauß aus Trockenblumen und Gräsern',
   },
   'selbstcoaching-vergleich': {
     bild: aufmacherVergleich,
