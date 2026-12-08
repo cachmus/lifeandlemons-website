@@ -15,7 +15,6 @@ Website von Life&Lemons, gebaut mit [Astro](https://astro.build) als statische S
 | Bilder (werden beim Bauen als WebP/AVIF ausgegeben) | `src/assets/` |
 | Seiten | `src/pages/` |
 | Kurzlinks, Weiterleitungen, Sicherheits-Header | `netlify.toml` |
-| Nächtlicher Neuaufbau für Datumsumstellungen | `.github/workflows/naechtlicher-build.yml` |
 
 Inhaltliche Grundlage sind vier Dokumente im claude.ai-Projekt „Life&Lemons Website“: `Leitplanken_Website.md`, `Website_Entscheidungen.md`, `Gestaltung_Website.md`, `Texte_Startseite.md`, dazu `Texte_Unterseiten.md` für die übrigen Seiten.
 
@@ -43,7 +42,7 @@ Veröffentlichte URLs bleiben stabil. Muss eine URL sich ändern, kommt eine Wei
 
 **Preise und Fristen:** Bis `STICHTAGE.einfuehrungBis` erscheinen die Einführungspreise. Danach erscheint der reguläre Preis nur, wenn `preisRegulaerBestaetigt: true` gesetzt ist, sonst gar kein Preis (das Build-Protokoll weist darauf hin). Nach `buchbarBis` oder mit `ausgebucht: true` pausiert ein Angebot und der Button führt zur Interessentenliste.
 
-**Datumsumstellungen pünktlich:** Die Seite ist statisch und rechnet Daten beim Bauen aus. Der GitHub-Ablauf `naechtlicher-build.yml` löst jede Nacht einen Netlify-Build aus. Einrichtung steht oben in der Datei. Testen lässt sich ein Stichtag lokal mit `STICHTAG_TEST=2026-12-08 npm run build`.
+**Datumsumstellungen:** Die Seite ist statisch und rechnet Daten beim Bauen aus. Einen nächtlichen Build gibt es seit dem 08.12.2026 nicht mehr (Christine; im kostenlosen Netlify-Tarif kostet jede Veröffentlichung 15 Credits). Eine Umstellung nach Datum erscheint deshalb erst mit der nächsten Veröffentlichung; für einen festen Stichtag den Merge auf diesen Tag legen. Testen lässt sich ein Stichtag lokal mit `STICHTAG_TEST=2026-12-08 npm run build`.
 
 **Interessentenliste (Brevo):** Anleitung in `src/config/site.ts` bei `newsletter`. Solange keine Formularadresse eingetragen ist, öffnet das Formular eine vorbereitete E-Mail.
 

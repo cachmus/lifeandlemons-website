@@ -5,8 +5,8 @@
  * claude/Website_Entscheidungen.md (Stand 16.10.2026).
  * Preise, Fristen und Button-Ziele nur hier ändern. Jeder Button liest sein Ziel aus `aktion`.
  *
- * Umstellungen nach Datum passieren beim Bauen der Website. Damit sie pünktlich erscheinen,
- * baut ein geplanter Ablauf die Seite jede Nacht neu (.github/workflows/naechtlicher-build.yml).
+ * Umstellungen nach Datum passieren beim Bauen der Website. Einen nächtlichen Build gibt es seit
+ * dem 08.12.2026 nicht mehr (Christine): Eine Umstellung erscheint mit der nächsten Veröffentlichung.
  *
  * Plattformwechsel (z. B. Digistore24 → ablefy): nur `url` und `anbieter` in den
  * `checkout`-Aktionen austauschen. Der übrige Code bleibt unverändert.
