@@ -6,6 +6,8 @@
 # Am 08.12.2026 mit Christines Zustimmung korrigiert: „mit dem möglichen Selbst“, „des möglichen Selbst“,
 # „Selbstcoaching“, „etwa zwei Wochen“ (App 10 Tage, Workbook 14 Tage), Komma nach „nicht nur“.
 # Gedankenstrich und „nicht …, sondern“ bleiben auf Christines Wunsch (08.12.2026).
+# Am 09.12.2026 auf Christines Wunsch: Absatz zu Try a Life ohne die drei Lebensentwürfe als Mechanik,
+# im Wortlaut ihrer Fassung für den Newsletter vom Dezember 2026 (Fehlerkatalog Regel 34 und 36).
 titel: 'Wer will ich sein? 10 Fragen, mit denen du deine Antwort findest'
 seitentitel: 'Wer will ich sein? 10 Fragen'
 kurztitel: 'Wer will ich sein?'
@@ -110,4 +112,4 @@ Mit deinen Sätzen hast du ein klares Bild davon, wer du sein willst. Im Alltag 
 
 Für dich heißt das: Such dir einen Satz aus und mach daraus einen Wenn-dann-Plan, zum Beispiel „Wenn ich mich zum Abendessen setze, dann lege ich das Handy in die Küchenschublade.“ Überlege dir einen ersten Schritt, der höchstens 30 Minuten dauert, und führe ihn in den nächsten 72 Stunden direkt aus. Mit jedem Schritt in eine definierte Richtung wird dir dein gewünschtes Zukunfts-Ich ein Stück weniger fremd. Auch musst du noch nicht alles wissen, um loszugehen: Ein Satz genügt für den Anfang.
 
-Wenn du nach deinem ersten Schritt tiefer einsteigen möchtest, gibt dir das Programm Try a Life einen angeleiteten Rahmen für ein Selbstcoaching: Du entwirfst drei mögliche Leben und lebst eines davon etwa zwei Wochen lang zur Probe. Danach weißt du nicht nur, wer du bist, wer du sein willst und wie du dorthin gelangst, sondern hast bereits getestet, wie sich dieses Zukunftsbild von dir selbst im Alltag anfühlt. Erhältlich als [App](/try-a-life/#app) oder als [Workbook](/try-a-life/#workbook) in digitaler Form sowie zum Ausdrucken.
+Wenn du nach deinem ersten Schritt tiefer einsteigen möchtest, gibt dir das Programm Try a Life einen angeleiteten Rahmen für ein Selbstcoaching. Darin stellst du dir die Fragen, die hinter „Wer will ich sein?“ stehen: Worauf warte ich? Was hält mich zurück? Wie will ich wirklich leben? Und wie komme ich dahin? Du erkennst die Muster, mit denen du dich selbst ausbremst, und setzt ihnen erste Schritte im Alltag entgegen. So machst du aus einem Leben, das nicht mehr richtig zu dir passt, eins, das du selbst gestaltest. Erhältlich als [App](/try-a-life/#app) oder als [Workbook](/try-a-life/#workbook) in digitaler Form sowie zum Ausdrucken.
