@@ -53,7 +53,7 @@ export const site = {
  * Adressen, die nie in der Suche erscheinen sollen (Anfang des Pfads).
  * Gilt für das robots-Meta-Tag in Base.astro und für die Sitemap.
  */
-/** /partner/: Infoseite für eingeladene Affiliates, nur über den Link aus der Einladung (Vorschlag 09.12.2026) */
+/** /partner/: Infoseite für eingeladene Affiliates, nur über den Link aus der Einladung (freigegeben von Christine, 09.12.2026) */
 export const ohneSuche = ['/danke/', '/404', '/partner/'] as const;
 
 export function inDerSuche(pfad: string): boolean {
