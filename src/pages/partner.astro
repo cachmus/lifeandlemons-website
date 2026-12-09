@@ -1,0 +1,663 @@
+---
+/**
+ * Infoseite für Affiliates im Partnerprogramm über Digistore24 (neu 09.12.2026, auf Christines Wunsch: „Bitte erstelle eine hübsche Infoseite“).
+ * Nur über den Link aus der persönlichen Einladung erreichbar: nicht in der Navigation, nicht in Suche und Sitemap (ohneSuche in site.ts).
+ *
+ * Quellen:
+ * - Provision App 40 %, Workbook 30 % (Christine, 09.12.2026); Beispielbeträge rechnet provisionJeVerkauf() in angebote.ts.
+ * - Klicks bis zu 180 Tage laut Digistore24 (digistore24.com/de/affiliates); Link-Format mit ?aff= und &cam= laut
+ *   Digistore24, „Promocode für Verkaufsseite“ (abgerufen am 09.12.2026).
+ * - Rabattcodes aus Newsletter und Geschenk: Rabatt wird von der Provision abgezogen (Digistore24, eingestellt am 09.12.2026).
+ * - Partnerschaften gibt Christine von Hand frei (Digistore24, eingestellt am 09.12.2026).
+ * - Sätze zum Übernehmen: Untertitel „Wie willst du wirklich leben?“ (Workbook-Titel), Ergebnissatz (Fehlerkatalog Regel 34),
+ *   Beschreibung aus Christines Fassung im Newsletter Dezember 2026 (09.12.2026; nur der Einstieg „Wenn du diese Frage gründlich
+ *   angehen willst, gibt dir …“ ist zu „Try a Life gibt dir …“ verkürzt), Satz zur Zielgruppe aus dem Jahresabschluss-Journal, Seite 17.
+ * - „Ersetzt keine Psychotherapie“ aus den häufigen Fragen auf /try-a-life/.
+ * Wortlaut der übrigen Texte und die Spielregeln: Entwurf vom 09.12.2026, freigegeben von Christine am 09.12.2026 („Ich gebe dir die Freigabe.“).
+ * Rechtliches (Werbekennzeichnung, Werbemails) weiterhin fachlich zu prüfen.
+ */
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import AngebotButton from '../components/AngebotButton.astro';
+import { site, seiten } from '../config/site';
+import { angebotNachId, aktuellerPreis, formatEuro, PARTNERPROGRAMM, provisionJeVerkauf, formatEuroCent } from '../config/angebote';
+import talBild from '../assets/try-a-life-tal.jpg';
+import wortmarke from '../assets/try-a-life-wortmarke.png';
+import workbookTitel from '../assets/workbook-titel.jpg';
+import appAnsicht from '../assets/blick-ins-spiel/01-tal.jpg';
+
+const produkte = ['try-a-life', 'kursbuch'].map((id) => {
+  const angebot = angebotNachId(id);
+  const preis = aktuellerPreis(angebot);
+  return {
+    id,
+    name: angebot.name,
+    art: id === 'try-a-life' ? 'Die App' : 'Das Workbook',
+    preis: preis ? formatEuro(preis.betrag) : null,
+    prozent: PARTNERPROGRAMM.provisionProzent[id],
+    betrag: provisionJeVerkauf(id),
+    enthaelt: angebot.enthaelt,
+  };
+});
+
+const beispielLink = `${site.url}${seiten.tryALife}?aff=DEINE-ID`;
+const anfrage = `mailto:${site.kontaktEmail}?subject=${encodeURIComponent('Partnerschaft Try a Life')}&body=${encodeURIComponent('Hallo Christine,\n\nich möchte Try a Life empfehlen. Meine Digistore24-ID: \n\n')}`;
+const frage = `mailto:${site.kontaktEmail}?subject=${encodeURIComponent('Frage zum Partnerprogramm Try a Life')}`;
+
+const schritte = [
+  {
+    titel: 'Konto bei Digistore24 anlegen',
+    text: 'Falls du noch keins hast, legst du dir kostenlos ein Konto als Affiliate bei Digistore24 an. Darüber laufen dein Link, die Abrechnung und die Auszahlung.',
+    link: { href: 'https://www.digistore24.com/de/affiliate', text: 'Zu Digistore24' },
+  },
+  {
+    titel: 'Partnerschaft anfragen',
+    text: 'Nutze den Einladungslink, den du von mir bekommen hast, oder schick mir deine Digistore24-ID per E-Mail.',
+    link: { href: anfrage, text: 'E-Mail mit deiner ID schreiben' },
+  },
+  {
+    titel: 'Freigabe abwarten',
+    text: 'Ich schaue mir jede Anfrage selbst an und gebe sie in Digistore24 frei. So weiß ich, wer Try a Life empfiehlt.',
+  },
+  {
+    titel: 'Mit deinem Link empfehlen',
+    text: 'Deinen Promolink findest du danach in Digistore24. Du kannst auch direkt auf die Seite zu Try a Life verlinken und deine ID anhängen.',
+  },
+];
+
+/** Sätze zum Übernehmen, Quellen siehe oben */
+const saetze = [
+  { kennung: 'Die Frage', text: 'Wie willst du wirklich leben?' },
+  { kennung: 'Das Ergebnis', text: 'Mit Try a Life machst du aus einem Leben, das nicht mehr richtig zu dir passt, eins, das du selbst gestaltest.' },
+  {
+    kennung: 'Die Beschreibung',
+    text: 'Try a Life gibt dir einen angeleiteten Rahmen für ein Selbstcoaching. Darin stellst du dir die Fragen, die hinter ‚Wer will ich sein?‘ stehen: Worauf warte ich? Was hält mich zurück? Wie will ich wirklich leben? Und wie komme ich dahin? Du erkennst die Muster, mit denen du dich selbst ausbremst, und setzt ihnen erste Schritte im Alltag entgegen.',
+  },
+  { kennung: 'Für wen', text: 'Life&Lemons ist für Menschen, deren Leben funktioniert, sich aber nicht mehr ganz nach ihrem eigenen anfühlt.' },
+];
+
+const bilder = [
+  { bild: talBild, titel: 'Aquarell aus dem Tal', format: 'JPG, 1536 × 1024', alt: 'Aquarell eines sonnigen Tals mit Wegweiser, Rucksack, offenem Buch, Brücke und Dorf am Horizont' },
+  { bild: appAnsicht, titel: 'Ansicht der App', format: 'JPG, 780 × 1688', alt: 'Spielansicht: Aquarell eines mediterranen Tals mit Tisch, Weg und Dorf, eine leuchtende Zitrone zeigt die nächste Station' },
+  { bild: workbookTitel, titel: 'Titel des Workbooks', format: 'JPG, 901 × 1263', alt: 'Titelseite von Try a Life · Das Workbook mit der Frage „Wie willst du wirklich leben?“ und einem Aquarell eines Wegs durch Wiesen' },
+  { bild: wortmarke, titel: 'Schriftzug Try a Life', format: 'PNG, transparent', alt: 'Schriftzug Try a Life' },
+];
+
+const bitteSo = [
+  'Kennzeichne deine Beiträge als Werbung, zum Beispiel mit „Anzeige“ oder „Werbung“, sobald du über deinen Link eine Provision bekommen kannst.',
+  'Erzähl von deiner eigenen Erfahrung mit Try a Life oder nutze die Sätze oben.',
+  'Beschreib Try a Life als Angebot zum Selbstlernen, ohne persönliche Begleitung durch mich.',
+  'Verlinke auf die Seite zu Try a Life oder nutze deinen Promolink.',
+];
+
+const bitteNicht = [
+  'Versprich keine Heilung und keine bestimmten Ergebnisse. Try a Life dient der Selbstreflexion und ersetzt keine Psychotherapie.',
+  'Veröffentliche keine Rabattcodes. Das gilt auch für Gutscheinseiten.',
+  'Schalte keine Suchanzeigen auf die Namen „Try a Life“ oder „Life&Lemons“.',
+  'Verschick keine Werbemails an Menschen, die dem nicht zugestimmt haben.',
+];
+---
+
+<Base
+  dunklerSchluss
+  ohneKaufbutton
+  noindex
+  title="Partnerprogramm Try a Life"
+  description="Infoseite für Partnerinnen und Partner, die Try a Life über Digistore24 empfehlen: Provision, Anmeldung, Sätze zum Übernehmen, Bilder und Spielregeln."
+>
+  <section class="kopf-abschnitt">
+    <div class="container kopf">
+      <div class="kopf__text">
+        <p class="label">Partnerprogramm · Try a Life</p>
+        <h1>Empfiehl Try&nbsp;a&nbsp;Life <span class="pivot">weiter</span></h1>
+        <p class="einleitung">
+          Wenn du Menschen kennst, deren Leben funktioniert, sich aber nicht mehr ganz nach ihrem eigenen anfühlt, kannst du ihnen Try a Life
+          empfehlen. Für jeden Kauf über deinen Link bekommst du eine Provision. Abrechnung und Auszahlung laufen über Digistore24.
+        </p>
+        <div class="aktionen">
+          <a class="button" href="#anmelden">So wirst du Partnerin oder Partner <span class="button__pfeil" aria-hidden="true">→</span></a>
+          <a class="textlink" href="#provision">Provision ansehen</a>
+        </div>
+      </div>
+      <div class="kopf__bild">
+        <Image src={talBild} alt="" widths={[480, 768, 1100]} sizes="(min-width: 960px) 520px, 100vw" loading="eager" />
+      </div>
+    </div>
+
+    <div class="container">
+      <ul class="eckdaten" aria-label="Das Wichtigste auf einen Blick">
+        {
+          produkte.map((p) => (
+            <li>
+              <span class="eckdaten__zahl">{p.prozent} %</span>
+              <span class="eckdaten__text">
+                Provision auf {p.art === 'Die App' ? 'die App' : 'das Workbook'}
+                {p.betrag !== null && <>, rund {formatEuroCent(p.betrag)} je Verkauf</>}
+              </span>
+            </li>
+          ))
+        }
+        <li>
+          <span class="eckdaten__zahl">{PARTNERPROGRAMM.klickTage}</span>
+          <span class="eckdaten__text">Tage zählt ein Klick auf deinen Link, laut Digistore24</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="abschnitt" aria-labelledby="produkt-titel">
+    <div class="container">
+      <div class="kopfblock">
+        <p class="label">01 · Was du empfiehlst</p>
+        <h2 id="produkt-titel" class="zeile">Eine Methode in zwei <span class="pivot">Arbeitsweisen</span></h2>
+      </div>
+      <div class="produkte">
+        {
+          produkte.map((p) => (
+            <article class="produkt">
+              <p class="label">{p.art}</p>
+              <h3>{p.name}</h3>
+              {p.preis && <p class="produkt__preis">{p.preis} <span class="gedaempft">inkl. MwSt.</span></p>}
+              <p>Enthält {p.enthaelt}</p>
+            </article>
+          ))
+        }
+      </div>
+      <div class="demo">
+        <p>Die App kannst du kostenlos ausprobieren. Spiel die Demo am besten selbst, bevor du Try a Life empfiehlst. Dann weißt du, wovon du erzählst.</p>
+        <div class="aktionen">
+          <AngebotButton id="try-a-life" ziel="demo" />
+          <a class="textlink" href={seiten.tryALife}>Seite zu Try a Life</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="abschnitt" id="provision" aria-labelledby="provision-titel">
+    <div class="container zwei-spalten">
+      <div class="kopfblock">
+        <p class="label">02 · Deine Provision</p>
+        <h2 id="provision-titel" class="zeile">Was du an einem Verkauf <span class="pivot">verdienst</span></h2>
+      </div>
+      <div class="text">
+        <table class="provision">
+          <thead>
+            <tr>
+              <th scope="col">Produkt</th>
+              <th scope="col">Preis</th>
+              <th scope="col">Provision</th>
+              <th scope="col">Je Verkauf</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              produkte.map((p) => (
+                <tr>
+                  <th scope="row">{p.art}</th>
+                  <td>{p.preis}</td>
+                  <td>{p.prozent} %</td>
+                  <td>{p.betrag !== null ? `rund ${formatEuroCent(p.betrag)}` : ''}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+        <ul class="punkte">
+          <li>
+            Digistore24 berechnet die Provision vom Preis ohne Umsatzsteuer, abzüglich seiner Gebühr. Die Beträge in der Tabelle gelten für die
+            Standardgebühr von {String(PARTNERPROGRAMM.margeProzent).replace('.', ',')} % plus {PARTNERPROGRAMM.margeFest} € je Verkauf.
+          </li>
+          <li>Laut Digistore24 zählt ein Klick auf deinen Link bis zu {PARTNERPROGRAMM.klickTage} Tage.</li>
+          <li>Wird ein Kauf erstattet, entfällt die Provision dafür.</li>
+          <li>Für Käufe mit einem Rabattcode aus meinem Newsletter oder einem persönlichen Geschenkcode gibt es keine Provision.</li>
+          <li>Die Auszahlung kommt über dein Konto bei Digistore24.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="abschnitt" id="anmelden" aria-labelledby="anmelden-titel">
+    <div class="container">
+      <div class="kopfblock">
+        <p class="label">03 · So geht es</p>
+        <h2 id="anmelden-titel" class="zeile">In vier Schritten zu deinem <span class="pivot">Link</span></h2>
+      </div>
+      <ol class="schritte">
+        {
+          schritte.map((s, i) => (
+            <li>
+              <span class="schritte__ziffer" aria-hidden="true">{i + 1}</span>
+              <h3>{s.titel}</h3>
+              <p>{s.text}</p>
+              {s.link && (
+                <a class="textlink" href={s.link.href}>
+                  {s.link.text}
+                </a>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+      <div class="link-beispiel">
+        <p class="label">So sieht dein direkter Link aus</p>
+        <code>{beispielLink}</code>
+        <p class="gedaempft">
+          Ersetze DEINE-ID durch deine Digistore24-ID. Mit <code>&amp;cam=…</code> am Ende kannst du zusätzlich eine Kampagne kennzeichnen, etwa{' '}
+          <code>&amp;cam=instagram</code>. Dann siehst du in Digistore24, woher deine Verkäufe kommen.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="abschnitt" aria-labelledby="saetze-titel">
+    <div class="container">
+      <div class="kopfblock">
+        <p class="label">04 · Worte und Bilder</p>
+        <h2 id="saetze-titel" class="zeile">Sätze, die du übernehmen <span class="pivot">kannst</span></h2>
+      </div>
+      <p class="einleitung saetze__einleitung">
+        Diese Sätze stammen von mir. Du kannst sie wörtlich übernehmen oder in eigenen Worten erzählen, wie es dir mit Try a Life ging.
+      </p>
+      <ul class="saetze">
+        {
+          saetze.map((s) => (
+            <li>
+              <p class="label">{s.kennung}</p>
+              <blockquote>„{s.text}“</blockquote>
+            </li>
+          ))
+        }
+      </ul>
+
+      <h3 class="bilder__titel">Bilder für deine Beiträge</h3>
+      <p class="gedaempft bilder__hinweis">Tippe auf ein Bild, um es in voller Größe zu speichern. Bitte verwende die Bilder unverändert.</p>
+      <ul class="bilder">
+        {
+          bilder.map((b) => (
+            <li>
+              <a class="bilder__rahmen" href={b.bild.src} download>
+                <Image src={b.bild} alt={b.alt} widths={[240, 400]} sizes="(min-width: 960px) 260px, 45vw" />
+              </a>
+              <p class="bilder__name">{b.titel}</p>
+              <p class="gedaempft bilder__format">{b.format}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="abschnitt" aria-labelledby="regeln-titel">
+    <div class="container">
+      <div class="kopfblock">
+        <p class="label">05 · Spielregeln</p>
+        <h2 id="regeln-titel" class="zeile">Was gilt, wenn du Try a Life <span class="pivot">empfiehlst</span></h2>
+      </div>
+      <div class="regeln">
+        <div class="regeln__spalte">
+          <h3>Bitte so</h3>
+          <ul>{bitteSo.map((r) => <li>{r}</li>)}</ul>
+        </div>
+        <div class="regeln__spalte regeln__spalte--nicht">
+          <h3>Bitte nicht</h3>
+          <ul>{bitteNicht.map((r) => <li>{r}</li>)}</ul>
+        </div>
+      </div>
+      <p class="gedaempft regeln__schluss">Wenn diese Punkte nicht eingehalten werden, kann ich eine Partnerschaft in Digistore24 beenden.</p>
+    </div>
+  </section>
+
+  <section class="abschnitt abschnitt--ende" aria-labelledby="fragen-titel">
+    <div class="container zwei-spalten">
+      <div class="kopfblock">
+        <p class="label">06 · Fragen</p>
+        <h2 id="fragen-titel" class="zeile">Schreib <span class="pivot">mir</span></h2>
+      </div>
+      <div class="text fliesstext">
+        <p>Wenn du Fragen zum Partnerprogramm hast oder ein Bild in einem anderen Format brauchst, schreib mir eine E-Mail.</p>
+        <div class="aktionen">
+          <a class="button" href={frage}>E-Mail schreiben <span class="button__pfeil" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .kopf-abschnitt {
+    padding: clamp(40px, 6vw, 96px) 0 clamp(48px, 6vw, 88px);
+  }
+
+  .kopf {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(32px, 5vw, 72px);
+    align-items: center;
+  }
+
+  @media (min-width: 960px) {
+    .kopf {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    }
+  }
+
+  .kopf__text {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .kopf__text .einleitung {
+    max-width: 36rem;
+  }
+
+  .kopf__bild :global(img) {
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
+  }
+
+  .eckdaten {
+    list-style: none;
+    margin: clamp(40px, 5vw, 72px) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: clamp(16px, 2.5vw, 32px);
+  }
+
+  .eckdaten li {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: clamp(20px, 2.5vw, 28px);
+    background: var(--papier-hell);
+    border: 1px solid var(--linie);
+    border-top: 2px solid var(--terrakotta);
+  }
+
+  .eckdaten__zahl {
+    font-family: var(--schrift-titel);
+    font-size: clamp(44px, 5vw, 64px);
+    line-height: 1;
+    color: var(--terrakotta);
+  }
+
+  .eckdaten__text {
+    font-size: 16px;
+  }
+
+  .produkte {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: clamp(20px, 2.5vw, 32px);
+  }
+
+  .produkt {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: clamp(22px, 3vw, 36px);
+    background: var(--papier-hell);
+    border: 1px solid var(--linie);
+  }
+
+  .produkt h3 {
+    margin: 0;
+    font-size: clamp(26px, 2.4vw, 32px);
+  }
+
+  .produkt__preis {
+    font-family: var(--schrift-titel);
+    font-size: 28px;
+    line-height: 1.1;
+  }
+
+  .produkt__preis .gedaempft {
+    font-family: var(--schrift-text);
+    font-size: 14px;
+  }
+
+  .demo {
+    margin-top: clamp(28px, 3.5vw, 48px);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: var(--breite-text);
+  }
+
+  .provision {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 28px;
+    font-size: 16px;
+  }
+
+  .provision th,
+  .provision td {
+    text-align: left;
+    padding: 12px 10px 12px 0;
+    border-bottom: 1px solid var(--linie);
+  }
+
+  .provision thead th {
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--terrakotta-tief);
+  }
+
+  .provision tbody td:last-child {
+    font-weight: 700;
+  }
+
+  .punkte {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .punkte li,
+  .regeln li {
+    position: relative;
+    padding: 10px 0 10px 26px;
+  }
+
+  .punkte li::before,
+  .regeln__spalte li::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 19px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--zitrone);
+  }
+
+  .schritte {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: clamp(24px, 3vw, 40px);
+  }
+
+  .schritte li {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--linie);
+  }
+
+  .schritte__ziffer {
+    font-family: var(--schrift-titel);
+    font-style: italic;
+    font-size: 48px;
+    line-height: 1;
+    color: var(--terrakotta);
+  }
+
+  .schritte h3 {
+    margin: 0;
+    font-size: clamp(22px, 2vw, 26px);
+  }
+
+  .link-beispiel {
+    margin-top: clamp(32px, 4vw, 56px);
+    padding: clamp(20px, 3vw, 32px);
+    background: var(--papier-hell);
+    border: 1px dashed var(--linie);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .link-beispiel > code {
+    font-size: clamp(14px, 1.6vw, 18px);
+    overflow-wrap: anywhere;
+    color: var(--tinte);
+  }
+
+  .link-beispiel p code {
+    overflow-wrap: anywhere;
+  }
+
+  .saetze__einleitung {
+    max-width: var(--breite-text);
+    margin-bottom: clamp(24px, 3vw, 40px);
+  }
+
+  .saetze {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+    gap: clamp(16px, 2vw, 24px);
+  }
+
+  .saetze li {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: clamp(20px, 2.5vw, 28px);
+    background: var(--papier-hell);
+    border-left: 3px solid var(--terrakotta);
+  }
+
+  .saetze blockquote {
+    margin: 0;
+    font-family: var(--schrift-titel);
+    font-size: clamp(20px, 1.9vw, 24px);
+    line-height: 1.35;
+  }
+
+  .bilder__titel {
+    margin: clamp(48px, 6vw, 80px) 0 8px;
+    font-size: clamp(24px, 2.2vw, 30px);
+  }
+
+  .bilder__hinweis {
+    margin-bottom: 24px;
+  }
+
+  .bilder {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+    gap: clamp(16px, 2vw, 28px);
+  }
+
+  .bilder li {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .bilder__rahmen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 4 / 5;
+    padding: 12px;
+    background: #fff;
+    border: 1px solid var(--linie);
+    box-shadow: 0 10px 24px rgba(34, 48, 44, 0.1);
+    transition: transform 0.3s var(--kurve);
+  }
+
+  .bilder__rahmen:hover,
+  .bilder__rahmen:focus-visible {
+    transform: translateY(-3px);
+  }
+
+  .bilder__rahmen :global(img) {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .bilder__name {
+    font-weight: 700;
+    font-size: 16px;
+  }
+
+  .bilder__format {
+    font-size: 14px;
+  }
+
+  .regeln {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: clamp(20px, 3vw, 40px);
+  }
+
+  .regeln__spalte {
+    padding: clamp(22px, 3vw, 32px);
+    background: var(--papier-hell);
+    border: 1px solid var(--linie);
+    border-top: 2px solid var(--terrakotta);
+  }
+
+  .regeln__spalte h3 {
+    margin: 0 0 8px;
+    font-size: clamp(24px, 2.2vw, 30px);
+  }
+
+  .regeln__spalte ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 16px;
+  }
+
+  .regeln__spalte--nicht {
+    border-top-color: var(--tinte);
+  }
+
+  .regeln__spalte--nicht li::before {
+    background: transparent;
+    border: 2px solid var(--tinte);
+    width: 8px;
+    height: 8px;
+  }
+
+  .regeln__schluss {
+    margin-top: 24px;
+    font-size: 15px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bilder__rahmen {
+      transition: none;
+    }
+  }
+</style>

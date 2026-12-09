@@ -2,9 +2,11 @@
 # Entwurf vom 19.11.2026 nach dem Audit von heycatch (D5.3, D1.4), Freigabe durch Christine offen.
 # Quellen: src/config/angebote.ts, Studien wie im Text verlinkt (ergänzt 19.11.2026, Audit geo-audit a_external_sources), Seiten Try a Life, Modul 1 und Journal, Kasten „Was meine Arbeit nicht ist“ auf „Wie ich arbeite“.
 # Die Tabelle (Komponente FormateVergleich) liest Preise und Umfang aus angebote.ts. Im Text stehen deshalb keine Preise.
+# Beschreibung am 09.12.2026 neu, aus Christines Sicht und mit Sätzen aus ihrem Text (Christine: „sehr holprig“, „klingt nach Claude“,
+# „Besser ist immer der Eindruck, dass der Artikel von einer realen Person kommt, nicht von irgendeiner Expertise“).
 titel: 'Selbstcoaching im Vergleich: Journal, Workbook, App und Einzelcoaching'
 kurztitel: 'Selbstcoaching im Vergleich'
-beschreibung: 'Journal, Workbook, App oder Einzelcoaching? Ein Vergleich nach Preis, Zeit, Begleitung und Test im Alltag, mit dem du das Format findest, das zu dir passt.'
+beschreibung: 'Journal, Workbook und App sind meine eigenen Angebote. Hier vergleiche ich sie mit einem Einzelcoaching, damit du das Format findest, das zu dir passt.'
 thema: orientierung
 hauptbegriff: 'Selbstcoaching'
 veroeffentlicht: '2026-11-19'
@@ -23,8 +25,8 @@ kurz:
 quellen:
   - titel: 'Oyserman, D., Bybee, D., Terry, K. & Hart-Johnson, T. (2004): Possible selves as roadmaps. Journal of Research in Personality, 38(2), 130–149.'
     url: 'https://dornsife.usc.edu/daphna-oyserman/wp-content/uploads/sites/232/2023/11/possible_selves_as_roadmaps.pdf'
-  - titel: 'Burnett, B. & Evans, D. (2016): Designing Your Life. How to Build a Well-Lived, Joyful Life. New York: Knopf.'
-    url: 'https://www.penguinrandomhouse.com/books/249885/designing-your-life-by-bill-burnett-and-dave-evans'
+  - titel: 'Burnett, B. & Evans, D. (2016): Mach, was Du willst. Design Thinking fürs Leben. Berlin: Econ. Originalausgabe: Designing Your Life. New York: Knopf.'
+    url: 'https://www.thalia.de/shop/home/artikeldetails/A1039595043'
 verwandt:
   - 'jahresrueckblick-fragen'
 faq:
@@ -54,7 +56,7 @@ Für einen neuen Lebensentwurf reicht das meist nicht. Dafür brauchst du mehrer
 
 ## Workbook und App: das komplette Programm zum Selbstlernen
 
-Die App und das Workbook von Try a Life führen dich durch dieselbe Methode. Du entwirfst drei völlig unterschiedliche Leben: Weitergehen, Umsteigen und Wagen. Die Idee, mehrere Lebensentwürfe zu vergleichen und im Kleinen zu testen, geht auf das Life Design von [Bill Burnett und Dave Evans](https://www.penguinrandomhouse.com/books/249885/designing-your-life-by-bill-burnett-and-dave-evans) an der Stanford University zurück. Den Entwurf, der dich am meisten anzieht, testest du mit kleinen Schritten im echten Leben. Zum Schluss prüfst du deine Richtung in einer Probezeit.
+Die App und das Workbook von Try a Life führen dich durch dieselbe Methode. Du entwirfst drei völlig unterschiedliche Leben: Weitergehen, Umsteigen und Wagen. Die Idee, mehrere Lebensentwürfe zu vergleichen und im Kleinen zu testen, geht auf das Life Design von [Bill Burnett und Dave Evans](https://www.thalia.de/shop/home/artikeldetails/A1039595043) an der Stanford University zurück. Den Entwurf, der dich am meisten anzieht, testest du mit kleinen Schritten im echten Leben. Zum Schluss prüfst du deine Richtung in einer Probezeit.
 
 Das Workbook ist ein PDF mit 204 Seiten. Du füllst es am Tablet oder Rechner aus oder druckst es aus und richtest dir deine Zeiten selbst ein.
 

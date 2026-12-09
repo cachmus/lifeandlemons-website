@@ -8,6 +8,7 @@ import BewertungsHinweis from '../components/BewertungsHinweis.astro';
 import Logo from '../components/Logo.astro';
 import Einwilligung from '../components/Einwilligung.astro';
 import Hinweisleiste from '../components/Hinweisleiste.astro';
+import PartnerWeitergabe from '../components/PartnerWeitergabe.astro';
 
 interface Props {
   /** Seitentitel ohne Markenname; auf der Startseite der vollständige Titel */
@@ -197,6 +198,7 @@ if (!g.__angeboteGeprueft) {
     </footer>
 
     <Einwilligung />
+    <PartnerWeitergabe />
 
     <script>
       import { starteBewegung } from '../scripts/bewegung';

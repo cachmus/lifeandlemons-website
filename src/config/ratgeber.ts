@@ -1,40 +1,47 @@
 /**
  * Ratgeber: Themen und Artikel.
  * Artikel liegen als Markdown in src/ratgeber/<slug>.md und erscheinen unter /ratgeber/<slug>/.
- * Neues Thema: hier in `themen` ergänzen. Themen ohne Artikel werden auf der Übersicht nicht angezeigt.
+ * Neues Thema: hier in `themen` ergänzen. Themen ohne Artikel stehen auf der Übersicht als „Artikel in Vorbereitung“,
+ * ohne Link und ohne eigene Seite; mit Artikeln führen sie auf /ratgeber/thema/<id>/.
  * Bilder: Aquarellmotive aus Christines Bestand (Game/Stil_Design_Bilder_Motive, Rechte bei Christine, bestätigt 16.11.2026).
  * Neuer Artikel: Aufmacher in src/assets/ratgeber/ ablegen und unten in `aufmacher` eintragen.
  */
 import type { ImageMetadata } from 'astro';
 import type { VorlageId } from './site';
-import bildJahresrueckblick from '../assets/ratgeber/thema-jahresrueckblick.png';
-import bildOrientierung from '../assets/ratgeber/thema-orientierung.jpg';
+// Rubrikbilder als Fotos (Unsplash, Variante A, Christine, 05.12.2026)
+import fotoJahresrueckblick from '../assets/ratgeber/thema-jahresrueckblick-foto.jpg';
+import bildOrientierung from '../assets/ratgeber/thema-orientierung-foto.jpg';
+// Rubrik Dranbleiben: Unsplash Nr. 59 (Christine, 07.12.2026)
 import bildDranbleiben from '../assets/ratgeber/thema-dranbleiben.jpg';
 import aufmacherJahresrueckblick from '../assets/ratgeber/aufmacher-jahresrueckblick.jpg';
-import aufmacherVergleich from '../assets/leben/weg-tal.jpg';
+// Aufmacher Vergleich: Unsplash Nr. 103, Schrift auf Notizbuch und Laptop retuschiert (Christine, 07.12.2026)
+import aufmacherVergleich from '../assets/ratgeber/aufmacher-vergleich.jpg';
 import aufmacherLebensrad from '../assets/ratgeber/aufmacher-lebensrad.jpg';
+import aufmacherNeujahrsvorsaetze from '../assets/ratgeber/aufmacher-neujahrsvorsaetze.jpg';
+// Aufmacher Wer will ich sein: Unsplash Nr. 89 (Spiegel mit Trockenblumen), Christine, 08.12.2026
+import aufmacherWerWillIchSein from '../assets/ratgeber/aufmacher-wer-will-ich-sein.jpg';
 
 export const themen = [
   {
     id: 'jahresrueckblick',
     label: 'Jahresrückblick und Neuanfang',
     beschreibung: 'Wenn du dein Jahr abschließen und mit einem klaren Bild ins nächste gehen willst.',
-    bild: bildJahresrueckblick,
-    bildAlt: 'Aquarell eines Wandkalenders aus Papier mit Zitronenblüte',
+    bild: fotoJahresrueckblick,
+    bildAlt: 'Getrocknete Gräser und Eukalyptus in einem offenen Briefumschlag aus Packpapier',
   },
   {
     id: 'orientierung',
     label: 'Orientierung und Lebensziele',
     beschreibung: 'Wenn dein Leben funktioniert, sich aber nicht mehr ganz nach deinem eigenen anfühlt.',
     bild: bildOrientierung,
-    bildAlt: 'Aquarell einer Terrasse mit Kompass und Globus über einem See',
+    bildAlt: 'Gewundene Straße durch hügelige Felder im Abendlicht',
   },
   {
     id: 'dranbleiben',
     label: 'Dranbleiben und Gewohnheiten',
     beschreibung: 'Wenn deine Vorhaben im Alltag immer wieder versanden.',
     bild: bildDranbleiben,
-    bildAlt: 'Aquarell einer sonnigen Steintreppe zwischen Häusern mit Blumen',
+    bildAlt: 'Zwei Hände formen auf einer bemehlten Arbeitsfläche einen Brotteig',
   },
 ] as const;
 
@@ -49,14 +56,19 @@ export const aufmacher: Record<string, { bild: ImageMetadata; alt: string }> = {
     bild: aufmacherLebensrad,
     alt: 'Lebensrad-Vorlage mit neun Bereichen, als Beispiel ausgefüllt, mit einem Zitronenzweig am Rand',
   },
-  // Vorläufig das Themenbild (Wandkalender mit Zitronenblüte, 25.11.2026); eigenes Aufmacherbild zur Wahl durch Christine
+  // Die Journalseite mit der Who-to-be-Liste statt des Themenbilds, wie beim Lebensrad (07.12.2026);
+  // erste Zeile mit einem Satz aus Christines eigener Liste im Artikel, Zitronenzweig aus dem Journal
   neujahrsvorsaetze: {
-    bild: bildJahresrueckblick,
-    alt: 'Aquarell eines Wandkalenders aus Papier mit Zitronenblüte',
+    bild: aufmacherNeujahrsvorsaetze,
+    alt: 'Journalseite „Deine Who-to-be-Liste“ mit Satzanfängen, in der ersten Zeile ergänzt: Ich bin jemand, der Fremde mit einem Lächeln begrüßt',
+  },
+  'wer-will-ich-sein': {
+    bild: aufmacherWerWillIchSein,
+    alt: 'Goldgerahmter Spiegel an einer hellen Wand, darin spiegelt sich ein Strauß aus Trockenblumen und Gräsern',
   },
   'selbstcoaching-vergleich': {
     bild: aufmacherVergleich,
-    alt: 'Aquarell eines mediterranen Tals mit einem gewundenen Weg zwischen Olivenbäumen',
+    alt: 'Aufgeklappter Laptop und ein rosafarbenes Notizbuch mit Stift auf einem runden weißen Tisch, daneben Pampasgras und eine Tasse',
   },
 };
 
@@ -110,6 +122,22 @@ export const artikel: Artikel[] = artikelModule
   .sort((a, b) => (b.veroeffentlicht > a.veroeffentlicht ? 1 : -1));
 
 export const artikelPfad = (slug: string) => `/ratgeber/${slug}/`;
+
+/**
+ * Übersicht einer Rubrik unter /ratgeber/thema/<id>/ (seit 27.11.2026, Christine: Rubriken und „N Artikel“ führen auf eine Übersicht).
+ * Eigener Ordner `thema`, damit eine Rubrik nie mit einem Artikel gleichen Namens zusammenstößt.
+ */
+export const themaPfad = (id: ThemaId) => `/ratgeber/thema/${id}/`;
+
+/** Artikel einer Rubrik, neueste zuerst */
+export const artikelImThema = (id: ThemaId) => artikel.filter((a) => a.thema === id);
+
+/** Rubriken mit mindestens einem Artikel; nur sie haben eine eigene Übersicht und einen Link */
+export const themenMitArtikeln = themen.filter((t) => artikelImThema(t.id).length > 0);
+
+if (artikel.some((a) => a.slug === 'thema')) {
+  throw new Error('[Ratgeber] Ein Artikel darf nicht „thema“ heißen: Unter /ratgeber/thema/ liegen die Rubriken.');
+}
 
 /**
  * Bis zu drei Artikel für „Weiterlesen“: zuerst die unter `verwandt` genannten, dann weitere aus demselben Thema.

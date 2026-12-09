@@ -53,7 +53,8 @@ export const site = {
  * Adressen, die nie in der Suche erscheinen sollen (Anfang des Pfads).
  * Gilt für das robots-Meta-Tag in Base.astro und für die Sitemap.
  */
-export const ohneSuche = ['/danke/', '/404'] as const;
+/** /partner/: Infoseite für eingeladene Affiliates, nur über den Link aus der Einladung (freigegeben von Christine, 09.12.2026) */
+export const ohneSuche = ['/danke/', '/404', '/partner/'] as const;
 
 export function inDerSuche(pfad: string): boolean {
   return !ohneSuche.some((anfang) => pfad.startsWith(anfang));
@@ -82,6 +83,8 @@ export const seiten = {
   angebote: '/angebote/',
   /** Ratgeber mit Artikeln; Artikel liegen unter /ratgeber/<slug>/ (Quelltexte in src/ratgeber/) */
   ratgeber: '/ratgeber/',
+  /** Infoseite für Affiliates im Partnerprogramm über Digistore24 (neu 09.12.2026), nicht in Suche und Navigation */
+  partner: '/partner/',
   /** Vergleich der Formate mit Einzelcoaching (Ratgeberartikel, neu 19.11.2026 nach dem Audit von heycatch) */
   vergleich: '/ratgeber/selbstcoaching-vergleich/',
   /** Anker der Interessentenliste auf der Startseite */

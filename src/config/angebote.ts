@@ -5,8 +5,8 @@
  * claude/Website_Entscheidungen.md (Stand 16.10.2026).
  * Preise, Fristen und Button-Ziele nur hier ändern. Jeder Button liest sein Ziel aus `aktion`.
  *
- * Umstellungen nach Datum passieren beim Bauen der Website. Damit sie pünktlich erscheinen,
- * baut ein geplanter Ablauf die Seite jede Nacht neu (.github/workflows/naechtlicher-build.yml).
+ * Umstellungen nach Datum passieren beim Bauen der Website. Einen nächtlichen Build gibt es seit
+ * dem 08.12.2026 nicht mehr (Christine): Eine Umstellung erscheint mit der nächsten Veröffentlichung.
  *
  * Plattformwechsel (z. B. Digistore24 → ablefy): nur `url` und `anbieter` in den
  * `checkout`-Aktionen austauschen. Der übrige Code bleibt unverändert.
@@ -275,6 +275,41 @@ export const angebote: Angebot[] = [
 
   // Workbook Band 2 und Modul 2 entfallen auf der Website (Entscheidung 6 im Startplan, 21.11.2026).
 ];
+
+// ---------------------------------------------------------------------------
+// Partnerprogramm über Digistore24
+// ---------------------------------------------------------------------------
+
+/**
+ * Affiliate-Provision je Angebot in Prozent (Christine, 09.12.2026: App 40 %, Workbook 30 %).
+ * Digistore24 rechnet die Provision vom Basisbetrag: Bruttopreis ohne Umsatzsteuer, abzüglich der Digistore24-Marge.
+ * Marge laut Digistore24-Rechner: 7,9 % vom Bruttopreis plus 1 € je Verkauf (Standardsatz, abgerufen am 09.12.2026).
+ * Ändert sich die Provision in Digistore24, hier nachziehen; die Seite /partner/ rechnet die Beispiele selbst.
+ * Rabattcodes aus Newsletter und Geschenk sind in Digistore24 so eingestellt, dass der Rabatt von der Provision abgezogen wird.
+ */
+export const PARTNERPROGRAMM = {
+  provisionProzent: { 'try-a-life': 40, kursbuch: 30 } as Record<string, number>,
+  margeProzent: 7.9,
+  margeFest: 1,
+  umsatzsteuerProzent: 19,
+  /** Laut Digistore24 (digistore24.com/de/affiliates, abgerufen am 09.12.2026) zählt ein Klick bis zu so viele Tage */
+  klickTage: 180,
+} as const;
+
+/** Provision in Euro für einen Verkauf zum aktuellen Preis, auf Cent gerundet; null ohne Preis oder Provision */
+export function provisionJeVerkauf(id: string): number | null {
+  const prozent = PARTNERPROGRAMM.provisionProzent[id];
+  const preis = aktuellerPreis(angebotNachId(id));
+  if (!prozent || !preis) return null;
+  const netto = preis.betrag / (1 + PARTNERPROGRAMM.umsatzsteuerProzent / 100);
+  const marge = (preis.betrag * PARTNERPROGRAMM.margeProzent) / 100 + PARTNERPROGRAMM.margeFest;
+  return Math.round((netto - marge) * prozent) / 100;
+}
+
+/** 35.84 → „35,84 €“ */
+export function formatEuroCent(betrag: number): string {
+  return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2 }).format(betrag);
+}
 
 // ---------------------------------------------------------------------------
 // Hilfsfunktionen
