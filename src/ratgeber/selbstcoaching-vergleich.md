@@ -2,10 +2,11 @@
 # Entwurf vom 19.11.2026 nach dem Audit von heycatch (D5.3, D1.4), Freigabe durch Christine offen.
 # Quellen: src/config/angebote.ts, Studien wie im Text verlinkt (ergänzt 19.11.2026, Audit geo-audit a_external_sources), Seiten Try a Life, Modul 1 und Journal, Kasten „Was meine Arbeit nicht ist“ auf „Wie ich arbeite“.
 # Die Tabelle (Komponente FormateVergleich) liest Preise und Umfang aus angebote.ts. Im Text stehen deshalb keine Preise.
-# Beschreibung am 09.12.2026 in ganzen Sätzen neu formuliert (Christine: „sehr holprig“, „klingt nach Claude“).
+# Beschreibung am 09.12.2026 neu, aus Christines Sicht und mit Sätzen aus ihrem Text (Christine: „sehr holprig“, „klingt nach Claude“,
+# „Besser ist immer der Eindruck, dass der Artikel von einer realen Person kommt, nicht von irgendeiner Expertise“).
 titel: 'Selbstcoaching im Vergleich: Journal, Workbook, App und Einzelcoaching'
 kurztitel: 'Selbstcoaching im Vergleich'
-beschreibung: 'Ich vergleiche Journal, Workbook, App und Einzelcoaching nach Preis, Zeitaufwand und Begleitung, damit du das Format findest, das zu dir passt.'
+beschreibung: 'Journal, Workbook und App sind meine eigenen Angebote. Hier vergleiche ich sie mit einem Einzelcoaching, damit du das Format findest, das zu dir passt.'
 thema: orientierung
 hauptbegriff: 'Selbstcoaching'
 veroeffentlicht: '2026-11-19'

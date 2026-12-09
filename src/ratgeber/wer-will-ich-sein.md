@@ -8,11 +8,12 @@
 # Gedankenstrich und „nicht …, sondern“ bleiben auf Christines Wunsch (08.12.2026).
 # Am 09.12.2026 auf Christines Wunsch: Absatz zu Try a Life ohne die drei Lebensentwürfe als Mechanik,
 # im Wortlaut ihrer Fassung für den Newsletter vom Dezember 2026 (Fehlerkatalog Regel 34 und 36).
-# Beschreibung am 09.12.2026 in ganzen Sätzen neu formuliert (Christine: „sehr holprig“, „klingt nach Claude“).
+# Beschreibung am 09.12.2026 neu, aus Christines Sicht und mit Sätzen aus ihrem Text (Christine: „sehr holprig“, „klingt nach Claude“,
+# „Besser ist immer der Eindruck, dass der Artikel von einer realen Person kommt, nicht von irgendeiner Expertise“).
 titel: 'Wer will ich sein? 10 Fragen, mit denen du deine Antwort findest'
 seitentitel: 'Wer will ich sein? 10 Fragen'
 kurztitel: 'Wer will ich sein?'
-beschreibung: 'Mit 10 Fragen findest du heraus, wer du sein willst. Danach probierst du deine Antwort mit einem ersten Schritt im Alltag aus.'
+beschreibung: 'Ich habe mir diese Frage zum ersten Mal mit 19 gestellt. Mit diesen 10 Fragen findest du deine eigene Antwort und probierst sie im Alltag aus.'
 thema: orientierung
 hauptbegriff: 'Wer will ich sein'
 veroeffentlicht: '2026-12-08'
