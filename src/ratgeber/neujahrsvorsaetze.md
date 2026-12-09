@@ -4,10 +4,11 @@
 # Quellen: Christines Erfahrungen und Who-to-be-Gedanke aus dem Chat vom 25.11.2026 (wörtlich nah übernommen),
 # Journal „Wer will ich in 12 Monaten sein?“, Studien wie unter `quellen`. Beispielsätze unter „Welche Beispiele …“
 # aus Christines eigener Who-to-be-Liste (Chat 25.11.2026), im ersten Satz die Zeitform angeglichen.
+# Beschreibung am 09.12.2026 in ganzen Sätzen neu formuliert (Christine: „sehr holprig“, „klingt nach Claude“).
 titel: 'Neujahrsvorsätze, die halten: 6 Beispiele für deine Who-to-be-Liste'
 seitentitel: 'Neujahrsvorsätze, die halten: 6 Beispiele'
 kurztitel: 'Neujahrsvorsätze, die halten'
-beschreibung: 'Warum gute Vorsätze so oft scheitern und was stattdessen hilft: eine Who-to-be-Liste mit Beispielen, ein Wenn-dann-Plan und ein erster Schritt für den Alltag.'
+beschreibung: 'Gute Vorsätze scheitern oft im Alltag. Mit einer Who-to-be-Liste hältst du fest, wer du sein willst, und ein Wenn-dann-Plan hilft dir dranzubleiben.'
 thema: jahresrueckblick
 hauptbegriff: 'Neujahrsvorsätze'
 veroeffentlicht: '2026-11-27'

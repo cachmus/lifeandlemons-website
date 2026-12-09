@@ -7,10 +7,11 @@
 # am 25.11.2026). Freie Vorlage als PDF ohne Anmeldung (Entscheidung Christine, 25.11.2026), Pfad in `vorlagen`
 # (src/config/site.ts), Bauskript lebensrad_vorlage.py im Ordner _Quelle_Journal. Aufmacher: Seite 2 der Vorlage als Beispiel.
 # Text überarbeitet von Christine im Doc „Reintext Ratgeberartikel Lebensrad“ (25.11.2026), wörtlich übernommen.
+# Beschreibung am 09.12.2026 in ganzen Sätzen neu formuliert (Christine: „sehr holprig“, „klingt nach Claude“).
 titel: 'Lebensrad: Vorlage, Anleitung und Auswertung mit 9 Lebensbereichen'
 seitentitel: 'Lebensrad: Vorlage mit 9 Bereichen'
 kurztitel: 'Lebensrad: Vorlage und Anleitung'
-beschreibung: 'Mit dem Lebensrad siehst du in rund 15 Minuten, wo du gerade stehst: Anleitung, alle 9 Bereiche erklärt, Auswertung und eine kostenlose Vorlage als PDF.'
+beschreibung: 'In rund 15 Minuten siehst du mit dem Lebensrad, wo du in deinen 9 Lebensbereichen gerade stehst. Die Vorlage bekommst du kostenlos als PDF.'
 thema: orientierung
 hauptbegriff: 'Lebensrad'
 veroeffentlicht: '2026-11-27'

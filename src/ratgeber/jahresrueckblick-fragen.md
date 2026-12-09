@@ -6,10 +6,11 @@
 # Vorher: titel 'Persönlicher Jahresrückblick: Fragen, die dich wirklich weiterbringen'.
 # Neue Version: Text überarbeitet und freigegeben von Christine im Doc „Reintext Ratgeberartikel Jahresrückblick“
 # (27.11.2026), wörtlich übernommen.
+# Beschreibung am 09.12.2026 in ganzen Sätzen neu formuliert (Christine: „sehr holprig“, „klingt nach Claude“).
 titel: 'Persönlicher Jahresrückblick: 11 Fragen, die dich wirklich weiterbringen'
 seitentitel: 'Jahresrückblick: 11 Fragen mit PDF-Vorlage'
 kurztitel: 'Jahresrückblick: 11 Fragen, die weiterbringen'
-beschreibung: 'Jahresrückblick mit 11 Fragen: zurückschauen, ein Bild für die nächsten 12 Monate finden und mit einem ersten Schritt starten. Alle Fragen als kostenloses PDF.'
+beschreibung: 'Mit 11 Fragen schaust du auf dein Jahr zurück und findest heraus, was du dir für die nächsten 12 Monate wünschst. Alle Fragen gibt es auch als kostenloses PDF.'
 thema: jahresrueckblick
 hauptbegriff: 'Jahresrückblick Fragen'
 veroeffentlicht: '2026-11-16'
