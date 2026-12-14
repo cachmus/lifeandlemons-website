@@ -14,7 +14,6 @@ import TryALifeKarte from '../../components/TryALifeKarte.astro';
 import { site } from '../../config/site';
 import { themen, artikel, artikelPfad, themaPfad, aufmacher } from '../../config/ratgeber';
 // Fotos statt Aquarell im Ratgeber (Christine, 30.11.2026), Kopf: Unsplash Nr. 2 (Christine, 05.12.2026)
-import kopfBild from '../../assets/ratgeber/magazin-kopf-zitronen.jpg';
 import portraet from '../../assets/portraet-christine-4x5.jpg';
 
 const neuester = artikel[0];
@@ -45,15 +44,6 @@ const datum = (d: string) => new Date(d).toLocaleDateString('de-DE', { day: 'num
             <Image class="mkopf__portraet" src={portraet} alt="Porträt von Christine Achmus" widths={[64, 128]} sizes="56px" />
             <span>Von {site.inhaberin}, {site.rolle}</span>
           </p>
-        </div>
-        <div class="mkopf__bild">
-          <Image
-            src={kopfBild}
-            alt="Vier Zitronen auf Packpapier und weißem Tisch, daneben ein Glas Weißwein und ein Messer"
-            widths={[420, 640, 900]}
-            sizes="(min-width: 960px) 420px, 100vw"
-            loading="eager"
-          />
         </div>
       </div>
     </section>
@@ -171,20 +161,16 @@ const datum = (d: string) => new Date(d).toLocaleDateString('de-DE', { day: 'num
     align-items: center;
   }
 
-  @media (min-width: 900px) {
-    .mkopf__raster {
-      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    }
-  }
-
   .mkopf__text {
     display: flex;
     flex-direction: column;
     gap: 24px;
   }
 
+  /* Ohne Kopfbild (Christine, 15.12.2026): Titel begrenzt, damit die Zeilen nicht zu lang werden */
   .mkopf__titel {
     font-size: clamp(44px, 6.4vw, 88px);
+    max-width: 16ch;
   }
 
   .mkopf__einleitung {
@@ -211,15 +197,6 @@ const datum = (d: string) => new Date(d).toLocaleDateString('de-DE', { day: 'num
     object-fit: cover;
     object-position: 50% 18%;
     flex: none;
-  }
-
-  .mkopf__bild :global(img) {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-    object-position: 70% 60%;
   }
 
   .neu {
