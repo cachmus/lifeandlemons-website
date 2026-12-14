@@ -290,7 +290,7 @@ const artikelTitel = (slug: string) => artikel.find((x) => x.slug === slug)?.kur
   <section class="methode" id="methode" aria-labelledby="methode-titel">
     <div class="container">
       <h2 id="methode-titel" class="rv">Die Try-a-Life-<span class="pivot">Methode</span></h2>
-      <p class="einleitung methode__einleitung rv">In drei Schritten kommst du dorthin. In der App führt dich ein Spiel durch jeden Schritt. Mit dem Workbook arbeitest du selbstständig.</p>
+      <p class="einleitung methode__einleitung rv">In drei Schritten kommst du dorthin. In der App führt dich ein Spiel durch jeden Schritt. Im Workbook arbeitest du mit Stift und Papier oder am Tablet.</p>
       <ol class="methode__liste">
         {
           schritte.map((s, i) => (
@@ -449,7 +449,7 @@ const artikelTitel = (slug: string) => artikel.find((x) => x.slug === slug)?.kur
           <p class="kauf__klein">Wenn du lieber auf Papier arbeitest</p>
           <div>
             <h3 id="kauf-workbook" class="kauf__name">{workbook.name}</h3>
-            <p class="kauf__unter">Selbstständig am Desktop, Tablet oder auf Papier</p>
+            <p class="kauf__unter">Mit Stift und Papier, am Desktop oder am Tablet</p>
           </div>
           <ul class="kauf__punkte">
             {workbookPunkte.map((p) => <li><span aria-hidden="true">✓</span>{p}</li>)}

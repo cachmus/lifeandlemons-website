@@ -45,7 +45,7 @@ export type Angebot = {
   /** 1 = Entwirf dein Zukunfts-Ich, 2 = Manifestiere dein Zukunfts-Ich */
   modul: 1 | 2;
   name: string;
-  /** Kurzes Label über dem Namen, z. B. „Selbstständig“ */
+  /** Kurzes Label über dem Namen, z. B. „Mit Stift und Papier“ */
   art: string;
   fuerDich: string;
   /** Positionierungspapier V4, § 11: wann der Weg passt und wann weniger. Ersetzt in der Karte „Für dich, wenn“. */
@@ -149,7 +149,8 @@ export const angebote: Angebot[] = [
     id: 'kursbuch',
     modul: 1,
     name: 'Try a Life · Das Workbook',
-    art: 'Selbstständig',
+    // Seit 15.12.2026 statt „Selbstständig“: Beide Formate sind ohne Begleitung (Christine)
+    art: 'Mit Stift und Papier',
     fuerDich: 'du gern allein und in deinem eigenen Tempo arbeitest.',
     passtWenn: 'du gern allein arbeitest und dir feste Zeiten selbst einrichten kannst.',
     passtWenigerWenn: 'du allein schon oft abgebrochen hast.',
