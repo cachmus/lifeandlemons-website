@@ -27,11 +27,11 @@ import zweitesFoto from '../assets/portraet-christine-4x5.jpg';
 import journalCover from '../assets/journal-cover.jpg';
 import talBild from '../assets/try-a-life-tal.jpg';
 import wortmarke from '../assets/try-a-life-wortmarke.png';
-// Aquarellbilder aus Try a Life (Rechte bei Christine): die drei Welten und das Tal mit dem Weg
+// Aquarellbilder aus Try a Life (Rechte bei Christine): die drei Welten, seit 14.12.2026 nur noch als kleine runde
+// Zeichen neben dem Text; das Tal unter „So entsteht dein Weg“ ist entfallen (Christine, 14.12.2026)
 import weltHochland from '../assets/leben/hochland.jpg';
 import weltUfer from '../assets/leben/ufer.jpg';
 import weltSchwebeinseln from '../assets/leben/schwebeinseln.jpg';
-import wegTal from '../assets/leben/weg-tal.jpg';
 
 const kursbuch = angebotNachId('kursbuch');
 // Seit 18.11.2026 kaufbar: Kaufknopf statt Warteliste
@@ -89,9 +89,9 @@ const fragen = [
 ];
 
 const leben = [
-  { titel: 'Weitergehen', frage: 'Was ändert sich, wenn du deinen Weg mutiger gehst?', bild: weltHochland, alt: 'Aquarell eines Hauses am Hang im Hochland mit Gondel und Garten' },
-  { titel: 'Umsteigen', frage: 'Was baust du auf, wenn dein bisheriger Weg wegfällt?', bild: weltUfer, alt: 'Aquarell eines Hausboots an einem Steg am anderen Ufer eines Sees' },
-  { titel: 'Wagen', frage: 'Was tust du, wenn ein Scheitern dich nicht aus der Bahn werfen kann?', bild: weltSchwebeinseln, alt: 'Aquarell eines kleinen Hauses auf einer schwebenden Insel über den Wolken' },
+  { titel: 'Weitergehen', frage: 'Was ändert sich, wenn du deinen Weg mutiger gehst?', bild: weltHochland, ausschnitt: '68% 45%', alt: '' },
+  { titel: 'Umsteigen', frage: 'Was baust du auf, wenn dein bisheriger Weg wegfällt?', bild: weltUfer, ausschnitt: '50% 58%', alt: '' },
+  { titel: 'Wagen', frage: 'Was tust du, wenn ein Scheitern dich nicht aus der Bahn werfen kann?', bild: weltSchwebeinseln, ausschnitt: '50% 50%', alt: '' },
 ];
 
 const hilft = [
@@ -147,7 +147,7 @@ const hilft = [
           formats={['avif', 'webp']}
           fallbackFormat="jpg"
           widths={[420, 640, 860, 1024]}
-          sizes="(max-width: 860px) 92vw, 46vw"
+          sizes="(max-width: 860px) 112px, 46vw"
           loading="eager"
           fetchpriority="high"
           quality={80}
@@ -207,13 +207,6 @@ const hilft = [
           eine Perspektive, die zu dir passt, und das Vertrauen, dass du dich auf dich verlassen kannst.
         </p>
       </div>
-      <Image
-        class="weg-kopf__bild"
-        src={wegTal}
-        alt="Aquarell eines mediterranen Tals mit einem gewundenen Weg zwischen Olivenbäumen"
-        widths={[420, 640, 900]}
-        sizes="(min-width: 960px) 420px, 92vw"
-      />
       </div>
       <div class="bremse">
         <div class="bremse__spalte" data-erscheinen>
@@ -250,9 +243,11 @@ const hilft = [
         {
           leben.map((l) => (
             <li class="leben__karte" data-erscheinen>
-              <Image class="leben__bild" src={l.bild} alt={l.alt} widths={[360, 560]} sizes="(min-width: 960px) 360px, 92vw" />
-              <h3>{l.titel}</h3>
-              <p>{l.frage}</p>
+              <Image class="leben__bild" src={l.bild} alt={l.alt} widths={[144, 216]} sizes="72px" style={`object-position: ${l.ausschnitt}`} />
+              <div class="leben__text">
+                <h3>{l.titel}</h3>
+                <p>{l.frage}</p>
+              </div>
             </li>
           ))
         }
@@ -614,11 +609,20 @@ const hilft = [
     object-position: 50% 28%;
   }
 
+  /* Auf dem Handy nur ein kleines rundes Porträt über der Zeile mit dem Namen; groß steht es bei „Wer dich begleitet“
+     (Christine, 14.12.2026) */
   @media (max-width: 860px) {
     .hero__bild {
-      margin: 0 auto clamp(40px, 6vw, 96px);
-      max-width: 460px;
-      width: 100%;
+      order: -1;
+      flex: 0 0 auto;
+      width: 88px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      margin: clamp(8px, 3vw, 24px) 0 -24px;
+    }
+
+    .hero__bild :global(img) {
+      object-position: 50% 22%;
     }
   }
 
@@ -716,6 +720,16 @@ const hilft = [
     flex: 1 1 340px;
     max-width: 480px;
     min-height: 320px;
+  }
+
+  /* Auf dem Handy ein kleineres Cover, die Seite ist sonst sehr lang (Christine, 14.12.2026) */
+  @media (max-width: 860px) {
+    .kursbuch__bild {
+      flex: 0 0 auto;
+      width: min(220px, 60%);
+      min-height: 0;
+      margin: 0 auto;
+    }
   }
 
   .kursbuch__bild :global(img) {
@@ -825,19 +839,6 @@ const hilft = [
     align-items: end;
   }
 
-  @media (min-width: 960px) {
-    .weg-kopf {
-      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    }
-  }
-
-  .weg-kopf__bild {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-  }
 
   .leben {
     list-style: none;
@@ -848,24 +849,25 @@ const hilft = [
     gap: clamp(20px, 2.5vw, 32px);
   }
 
+  /* Die Welt als kleines rundes Zeichen neben dem Text, wie in Try a Life */
   .leben__bild {
     display: block;
-    width: calc(100% + 2 * clamp(24px, 3vw, 40px));
-    max-width: none;
-    height: auto;
-    aspect-ratio: 4 / 3;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
     object-fit: cover;
-    margin: calc(-1 * clamp(24px, 3vw, 40px)) calc(-1 * clamp(24px, 3vw, 40px)) 8px;
+    box-shadow: 0 0 0 3px var(--papier-hell), 0 0 0 4px var(--linie);
   }
 
   .leben__karte {
     border: 1px solid var(--linie);
     border-top: 2px solid var(--terrakotta);
-    padding: clamp(24px, 3vw, 40px);
+    padding: clamp(18px, 2.5vw, 32px);
     overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    align-items: start;
+    gap: 18px;
     transition: background-color 300ms var(--kurve);
   }
 
@@ -873,15 +875,22 @@ const hilft = [
     background: var(--papier-hell);
   }
 
+  .leben__text {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
   .leben__karte h3 {
-    font-size: clamp(32px, 3vw, 42px);
+    font-size: clamp(26px, 2.4vw, 34px);
     line-height: 1;
-    margin: 0;
+    margin: 4px 0 0;
   }
 
   .leben__karte p {
     font-size: 17px;
-    line-height: 1.55;
+    line-height: 1.5;
+    margin: 0;
   }
 
   .leben__danach {
