@@ -29,7 +29,7 @@ export const GET: APIRoute = () => {
     '## Angebote',
     '',
     `- [Gratis-Journal „Wer will ich in 12 Monaten sein?“](${adresse(seiten.journal)}): kostenlos, PDF mit 17 Seiten, rund 90 Minuten. Jahresrückblick mit Ausblick und einem ersten Schritt.`,
-    `- [Die Try-a-Life-Methode](${adresse(seiten.tryALife)}): eine Methode, zwei Arbeitsweisen, geführt in der App oder selbstständig im Workbook.`,
+    `- [Die Try-a-Life-Methode](${adresse(seiten.tryALife)}): eine Methode, zwei Arbeitsweisen, geführt in der App oder mit Stift und Papier im Workbook.`,
     `- [Try a Life · Die App](${adresse(seiten.tryALife)}#app): Life-Coaching-App im Format eines Cozy Games, ${preisText('try-a-life')} inkl. MwSt., Kauf über Digistore24. Enthält ${app.enthaelt} Kostenlose Demo ohne Anmeldung: ${app.demo?.url ?? ''}`,
     `- [Try a Life · Das Workbook](${adresse(seiten.workbook)}): ${preisText('kursbuch')} inkl. MwSt., Kauf über Digistore24, sofort als Download. Enthält ${workbook.enthaelt} Leseprobe: ${adresse('/downloads/try-a-life-workbook-leseprobe.pdf')}`,
     `- [Alle Angebote im Überblick](${adresse(seiten.angebote)})`,

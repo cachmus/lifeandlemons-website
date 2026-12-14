@@ -22,6 +22,7 @@ import { angebotNachId, aktuellerPreis, formatEuro } from '../config/angebote';
 import BlickInsSpiel from '../components/BlickInsSpiel.astro';
 import BlickInsBuch from '../components/BlickInsBuch.astro';
 import Stimmen from '../components/Stimmen.astro';
+import Interessentenliste from '../components/Interessentenliste.astro';
 import { tryALifeDaten, kursbuchDaten, ids } from '../config/strukturierteDaten';
 import talBild from '../assets/try-a-life-tal.jpg';
 import wortmarke from '../assets/try-a-life-wortmarke.png';
@@ -71,7 +72,7 @@ const ergebnisse = [
 
 /** Vergleich der Arbeitsweisen (Startplan, Abschnitt Website, zur Freigabe) */
 const vergleich: { label: string; app: string; workbook: string }[] = [
-  { label: 'Arbeitsweise', app: 'geführt, Schritt für Schritt im Spiel', workbook: 'selbstständig, in deinem eigenen Tempo' },
+  { label: 'Arbeitsweise', app: 'geführt, Schritt für Schritt im Spiel', workbook: 'mit Stift und Papier oder am Tablet, alle Einheiten auf einmal zum Blättern' },
   { label: 'Format', app: 'App im Browser für Handy, Tablet und Rechner', workbook: 'PDF, am Tablet oder Rechner ausfüllbar oder zum Ausdrucken' },
   { label: 'Probezeit', app: '10 Tage mit Journal und Erinnerung im Kalender', workbook: '14 Tage mit Probezeit-Journal zum Ausfüllen' },
   { label: 'Fortschritt', app: 'sichtbar im Spiel', workbook: 'du hältst ihn selbst fest' },
@@ -172,7 +173,7 @@ const haeufigeFragen = [
 <Base
   dunklerSchluss
   title="Try a Life: Wie willst du wirklich leben?"
-  description="Die Try-a-Life-Methode von Life&Lemons: Entwirf drei mögliche Leben und probiere im Alltag aus, welches zu dir passt. Geführt in der App oder selbstständig im Workbook."
+  description="Die Try-a-Life-Methode: Entwirf drei mögliche Leben und probiere im Alltag aus, welches zu dir passt. In der App oder mit Stift und Papier im Workbook."
   ogBild={{
     pfad: '/marke/og-try-a-life.jpg',
     alt: 'Aquarell eines Tals mit Wegweiser, Steinmännchen, Rucksack und Buch am Weg, dahinter Dorf und Steinbrücke, darüber der Schriftzug Try a Life',
@@ -194,7 +195,7 @@ const haeufigeFragen = [
           Alltag aus, welches zu dir passt, ohne alles umzuwerfen.
         </p>
         <p class="einleitung zwei-wege">
-          Eine Methode, zwei Arbeitsweisen: geführt in der App oder selbstständig im Workbook. Die Übungen sind dieselben.
+          Eine Methode, zwei Arbeitsweisen: geführt in der App oder mit Stift und Papier im Workbook. Die Übungen sind dieselben.
         </p>
         <div class="aktionen">
           <AngebotButton id="try-a-life" />
@@ -279,7 +280,7 @@ const haeufigeFragen = [
     <div class="container">
       <div class="kopfblock">
         <p class="label">04 · Zwei Arbeitsweisen</p>
-        <h2 id="arbeitsweisen-titel" class="zeile">Geführt oder <span class="pivot">selbstständig</span></h2>
+        <h2 id="arbeitsweisen-titel" class="zeile">In der App oder mit Stift und <span class="pivot">Papier</span></h2>
         <p class="einleitung text">
           Beide Wege führen durch dieselben neun Einheiten und dieselbe Methode. Du entscheidest nur, wie du arbeiten möchtest.
         </p>
@@ -356,7 +357,7 @@ const haeufigeFragen = [
     <div class="container zwei-spalten">
       <div class="kopfblock">
         <p class="label">06 · Das Workbook</p>
-        <h2 id="workbook-titel" class="zeile">Selbstständig mit <span class="pivot">Stift</span> oder Tablet</h2>
+        <h2 id="workbook-titel" class="zeile">Mit Stift und <span class="pivot">Papier</span> oder am Tablet</h2>
         <Image
           class="workbook-titel"
           src={workbookTitel}
@@ -451,6 +452,15 @@ const haeufigeFragen = [
       </div>
     </div>
   </section>
+
+  <!-- Newsletter als Schluss wie auf der Startseite (Christine, 14.12.2026), Wortlaut wie dort -->
+  <Interessentenliste
+    label="10 · In Verbindung bleiben"
+    titel="Post von"
+    pivot="mir"
+    text="Im Newsletter bekommst du Impulse zu Orientierung und Lebenszielen. Abmelden kannst du dich jederzeit."
+    vorauswahl={['newsletter']}
+  />
 
   <FesterKnopf zeile="Try a Life · App oder Workbook" angebot="try-a-life" />
 </Base>

@@ -8,5 +8,6 @@
 - Kein Tracking, keine externen Schriften oder Skripte ohne ausdrückliche Entscheidung.
 - Inhalte nicht erfinden: keine Preise, Leistungen, Kundenstimmen oder Erfolgszahlen ohne Bestätigung. Fehlende Texte als `Platzhalter` mit Quelle kennzeichnen.
 - Texte: keine Em-Dashes, keine Konstruktionen nach dem Muster „nicht X, sondern Y“, keine Marketingfloskeln.
+- Texte klingen nach Christine als realer Person, nie nach anonymer Expertise: Ich-Perspektive, ihre eigenen Sätze und Erfahrungen aus dem jeweiligen Text, keine Aufzählung nach Doppelpunkt (Christine, 09.12.2026). Erfahrungen nie erfinden.
 - Rechtstexte immer als „fachlich zu prüfen“ kennzeichnen.
 - Vor dem Commit `npm run build` ausführen; nur als erfolgreich melden, was tatsächlich gelaufen ist.

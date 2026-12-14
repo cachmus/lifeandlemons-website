@@ -1,17 +1,14 @@
 ---
 /**
- * „Welcher Weg passt zu dir?“: die drei Einstiege nebeneinander mit Bild, Faktenleiste und einem Knopf
- * (Neugestaltung, entschieden 16.11.2026). Preise, „für dich, wenn …“ und Kaufziele kommen aus src/config/angebote.ts.
+ * „Welcher Weg passt zu dir?“: die drei Einstiege kurz, mit Name, einem Satz, Preis und einem Knopf, ohne Bild
+ * (Neugestaltung 16.11.2026; seit 14.12.2026 kompakt, Christine: Bilder, Steckbriefe und Einordnungen stehen nur unten
+ * auf der Startseite unter „Die Einstiege im Detail“). Preise, „für dich, wenn …“ und Kaufziele kommen aus src/config/angebote.ts.
  * Das Journal ist kostenlos und steht deshalb nicht in angebote.ts.
  */
-import { Image } from 'astro:assets';
 import AngebotButton from './AngebotButton.astro';
 import { seiten, tryALifeAnkuendigung } from '../config/site';
 import { angebotNachId, aktuellerPreis, formatEuro, preisHinweis } from '../config/angebote';
 import BewertungsHinweis from './BewertungsHinweis.astro';
-import journalCover from '../assets/journal-cover.jpg';
-import talBild from '../assets/try-a-life-tal.jpg';
-import workbookTitel from '../assets/workbook-titel.jpg';
 
 interface Props {
   kennung?: string;
@@ -26,60 +23,28 @@ const tryPreis = aktuellerPreis(tryALife);
 
 <ul class="wege" aria-label="Die drei Einstiege im Vergleich" id={kennung}>
   <li class="weg">
-    <a class="weg__bild weg__bild--papier" href={seiten.journal} tabindex="-1" aria-hidden="true">
-      <Image src={journalCover} alt="Titelseite des Journals „Wer will ich in 12 Monaten sein?“ mit einem Aquarell eines Tals" widths={[220, 340]} sizes="200px" />
-    </a>
     <p class="weg__marke">Kostenlos reinschnuppern</p>
     <h3 class="weg__name">Gratis-Journal</h3>
     <p class="weg__fuer">Für dich, wenn du dein Jahr abschließen und wissen willst, was du dir fürs nächste wirklich vornimmst.</p>
-    <dl class="weg__fakten">
-      <div><dt>Preis</dt><dd>kostenlos</dd></div>
-      <div><dt>Format</dt><dd>PDF, 17 Seiten</dd></div>
-      <div><dt>Zeit</dt><dd>rund 90 Minuten</dd></div>
-    </dl>
+    <p class="weg__preis">kostenlos <span class="weg__klein">· PDF, rund 90 Minuten</span></p>
     <a class="button weg__knopf" href={seiten.journal}>Journal holen <span class="button__pfeil" aria-hidden="true">→</span></a>
   </li>
 
   <li class="weg weg--hervor">
-    <a class="weg__bild" href={seiten.tryALife} tabindex="-1" aria-hidden="true">
-      <Image src={talBild} alt="Aquarell eines sonnigen Tals mit Wegweiser, Rucksack, offenem Buch, Brücke und Dorf, Titelbild von Try a Life" widths={[360, 560]} sizes="(min-width: 960px) 360px, 92vw" />
-    </a>
     {/* Empfehlungsmarke statt nur Status (Audit heycatch, D4.3); Wortlaut Vorschlag, von Christine zu bestätigen */}
     <p class="weg__empfehlung">Meine Empfehlung</p>
     <p class="weg__marke">Try a Life · Die App</p>
     <h3 class="weg__name">Life-Coaching-App</h3>
     <p class="weg__fuer">Für dich, wenn {tryALife.fuerDich}</p>
-    <dl class="weg__fakten">
-      <div><dt>Preis</dt><dd>{tryPreis ? formatEuro(tryPreis.betrag) : tryALifeAnkuendigung.status}{tryPreis && <span class="weg__klein"> {preisHinweis(tryALife)}</span>}</dd></div>
-      <div><dt>Format</dt><dd>App zum Selbstlernen</dd></div>
-      <div><dt>Programm</dt><dd>4 bis 6 Wochen</dd></div>
-      <div><dt>Danach</dt><dd>Monatliche Momentaufnahme und Nachverfolgung deiner Meilensteine, 1 Jahr Zugang</dd></div>
-      <div><dt>Dazu</dt><dd>das Workbook als PDF</dd></div>
-    </dl>
-    {tryPreis && tryALife.preisAnker && <p class="weg__anker">{tryALife.preisAnker}</p>}
-    {tryALife.andererWeg && <p class="weg__anderer">{tryALife.andererWeg}</p>}
+    <p class="weg__preis">{tryPreis ? formatEuro(tryPreis.betrag) : tryALifeAnkuendigung.status}{tryPreis && <span class="weg__klein"> · {preisHinweis(tryALife)}</span>}</p>
     <a class="button weg__knopf" href={`${seiten.tryALife}#app`}>Mehr zur App <span class="button__pfeil" aria-hidden="true">→</span></a>
   </li>
 
   <li class="weg">
-    <a class="weg__bild weg__bild--papier" href={seiten.workbook} tabindex="-1" aria-hidden="true">
-      <Image src={workbookTitel} alt="Titelseite von Try a Life · Das Workbook mit einem Aquarell eines Wegs durch Wiesen" widths={[220, 340]} sizes="200px" />
-    </a>
     <p class="weg__marke">Try a Life · Das Workbook</p>
     <h3 class="weg__name">Life-Coaching-Workbook</h3>
     <p class="weg__fuer">Für dich, wenn {kursbuch.fuerDich}</p>
-    <dl class="weg__fakten">
-      <div>
-        <dt>Preis</dt>
-        <dd>
-          {kursbuchPreis ? formatEuro(kursbuchPreis.betrag) : 'auf Anfrage'}
-        </dd>
-      </div>
-      <div><dt>Format</dt><dd>PDF, 204 Seiten, ausfüllbar oder zum Ausdrucken</dd></div>
-      <div><dt>Zeit</dt><dd>9 Einheiten, rund 6 Wochen</dd></div>
-    </dl>
-    {kursbuchPreis && <p class="weg__steuer">{preisHinweis(kursbuch)}</p>}
-    {kursbuch.andererWeg && <p class="weg__anderer">{kursbuch.andererWeg}</p>}
+    <p class="weg__preis">{kursbuchPreis ? formatEuro(kursbuchPreis.betrag) : 'auf Anfrage'}{kursbuchPreis && <span class="weg__klein"> · {preisHinweis(kursbuch)}</span>}</p>
     <div class="weg__knopf"><AngebotButton id="kursbuch" /></div>
   </li>
 </ul>
@@ -102,47 +67,16 @@ const tryPreis = aktuellerPreis(tryALife);
   .weg {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    padding: clamp(20px, 2.5vw, 28px);
+    gap: 10px;
+    padding: clamp(18px, 2.5vw, 28px);
     background: var(--papier-hell);
     border: 1px solid var(--linie);
+
+    border-radius: var(--rundung);
   }
 
   .weg--hervor {
     border: 2px solid var(--tinte);
-  }
-
-  .weg__bild {
-    display: block;
-    aspect-ratio: 3 / 2;
-    overflow: hidden;
-    margin: calc(-1 * clamp(20px, 2.5vw, 28px)) calc(-1 * clamp(20px, 2.5vw, 28px)) 8px;
-  }
-
-  .weg--hervor .weg__bild {
-    margin: calc(-1 * clamp(20px, 2.5vw, 28px) + 1px) calc(-1 * clamp(20px, 2.5vw, 28px) + 1px) 8px;
-  }
-
-  .weg__bild :global(img) {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .weg__bild--papier {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background: var(--leinen);
-    padding: 16px;
-  }
-
-  .weg__bild--papier :global(img) {
-    width: auto;
-    height: 100%;
-    object-fit: contain;
-    box-shadow: 0 8px 18px rgba(34, 48, 44, 0.18);
   }
 
   .weg__marke {
@@ -156,7 +90,7 @@ const tryPreis = aktuellerPreis(tryALife);
 
   .weg__name {
     font-family: var(--schrift-titel);
-    font-size: clamp(28px, 2.4vw, 34px);
+    font-size: clamp(24px, 2.2vw, 32px);
     line-height: 1.05;
     margin: 0;
   }
@@ -167,40 +101,14 @@ const tryPreis = aktuellerPreis(tryALife);
     margin: 0;
   }
 
-  .weg__fakten {
-    margin: 4px 0 0;
-    display: flex;
-    flex-direction: column;
-    border-top: 1px solid var(--linie);
-  }
-
-  .weg__fakten div {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 9px 0;
-    border-bottom: 1px solid var(--linie);
-    font-size: 15px;
-  }
-
-  .weg__fakten dt {
-    color: var(--text-gedaempft);
-  }
-
-  .weg__fakten dd {
+  .weg__preis {
     margin: 0;
     font-weight: 700;
-    text-align: right;
+    font-size: 16px;
   }
 
   .weg__klein {
     font-weight: 400;
-    color: var(--text-gedaempft);
-  }
-  .weg__steuer {
-    margin: 10px 0 0;
-    font-size: 13px;
-    line-height: 1.45;
     color: var(--text-gedaempft);
   }
 
@@ -214,19 +122,6 @@ const tryPreis = aktuellerPreis(tryALife);
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-  }
-
-  .weg__anderer {
-    font-size: 15px;
-    line-height: 1.5;
-    margin: 10px 0 0;
-    color: var(--text-gedaempft);
-  }
-
-  .weg__anker {
-    margin: 10px 0 0;
-    font-size: 15px;
-    line-height: 1.5;
   }
 
   .wege__danach {

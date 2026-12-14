@@ -11,6 +11,9 @@
  * (ENTWURF, fachlich zu prüfen),
  * Instagram nur als Link.
  *
+ * Partnerprogramm (ergänzt am 09.12.2026, ENTWURF, fachlich zu prüfen): src/components/PartnerWeitergabe.astro hängt `aff` und `cam`
+ * aus der Adresse an Bestell- und interne Links; keine Cookies, kein Web-Speicher, kein externes Skript.
+ *
  * Web-App Try a Life (ergänzt am 18.11.2026, ENTWURF, fachlich zu prüfen), Stand des Codes in cachmus/lifeandlemons-spiel:
  * - Hosting: Cloudflare Worker unter tryalife.lifeandlemons.de (wrangler.jsonc); Cloudflare nach EU-US DPF zertifiziert (Cloudflare Trust Hub, GDPR).
  * - Einträge nur auf dem Gerät (IndexedDB, Rettungskopie im localStorage); verlassen es nur durch Handlungen der Nutzerin
@@ -179,6 +182,13 @@ import { site } from '../config/site';
         Bestellbutton für ein digitales Produkt klickst, gelangst du zum Bestellformular von Digistore24. Digistore24 wird dein
         Vertragspartner und ist für die Daten im Bestellformular und die Zahlungsabwicklung verantwortlich. Dafür gilt die
         Datenschutzerklärung von Digistore24.
+      </p>
+      <p>
+        Manche Menschen empfehlen meine Produkte über das Partnerprogramm von Digistore24. Kommst du über den Link einer solchen Partnerin oder
+        eines solchen Partners auf meine Website, steht deren Kennung bei Digistore24 in der Adresse der Seite. Meine Website hängt diese Kennung
+        an die Bestellbuttons und an die Links innerhalb der Website an, damit Digistore24 einen Kauf der richtigen Person zuordnen kann. Dabei
+        speichert meine Website nichts in deinem Browser. Rechtsgrundlage ist mein berechtigtes Interesse, Provisionen richtig abzurechnen
+        (Artikel 6 Absatz 1 Buchstabe f DSGVO). Wie Digistore24 die Zuordnung vornimmt, steht in der Datenschutzerklärung von Digistore24.
       </p>
       <p>
         Von Digistore24 erhalte ich die Angaben, die ich brauche, um meine Leistung zu erbringen: deinen Namen, deine E-Mail-Adresse und was
