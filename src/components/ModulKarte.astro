@@ -36,9 +36,9 @@ const { label, titel, pivot, zeilen, link, inVorbereitung = false } = Astro.prop
     gap: 18px;
     background: transparent;
     border: 1px solid var(--linie);
-    border-top: 2px solid var(--terrakotta);
     padding: clamp(28px, 3.5vw, 44px);
     transition: background-color 300ms var(--kurve);
+    border-radius: var(--rundung);
   }
 
   .modulkarte:hover {

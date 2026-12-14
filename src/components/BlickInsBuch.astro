@@ -17,8 +17,9 @@ import s8 from '../assets/blick-ins-buch/08-zukunfts-collage.jpg';
 interface Props {
   kennung?: string;
   ueberschriftEbene?: 'h2' | 'h3';
+  eingebettet?: boolean;
 }
-const { kennung = 'buch', ueberschriftEbene = 'h3' } = Astro.props;
+const { eingebettet = false, kennung = 'buch', ueberschriftEbene = 'h3' } = Astro.props;
 
 const bilder = [
   { bild: s1, text: 'Bevor du anfängst, schaust du, wie zufrieden du gerade mit neun Bereichen deines Lebens bist.', alt: 'Doppelseite „Das Lebensrad“ und „Deine Momentaufnahme im Lebensrad“ mit einem Rad aus neun Lebensbereichen' },
@@ -34,11 +35,12 @@ const bilder = [
 
 <BildSlider
   kennung={kennung}
-  kennzeile="Blick ins Buch"
+  kennzeile="Blick ins Workbook"
   titel="So sieht das Workbook innen aus"
   listenLabel="Doppelseiten aus dem Workbook"
   bilder={bilder}
   format="quer"
   hinweis="Doppelseiten aus dem Workbook, 204 Seiten als PDF."
   ueberschriftEbene={ueberschriftEbene}
+  eingebettet={eingebettet}
 />

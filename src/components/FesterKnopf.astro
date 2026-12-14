@@ -14,15 +14,17 @@ interface Props {
   zeile: string;
   /** Element, bei dessen Sichtbarkeit der Knopf ausgeblendet wird, z. B. '#anfordern' */
   ausblendenBei?: string;
+  /** Element, ab dem der Knopf erscheint (Startseite: ab dem Ergebnis, Christine, 14.12.2026); sonst nach dem ersten Bildschirm */
+  ab?: string;
 }
 
-const { text, ziel, angebot, zeile, ausblendenBei } = Astro.props;
+const { text, ziel, angebot, zeile, ausblendenBei, ab } = Astro.props;
 const aktion = angebot ? aktuelleAktion(angebotNachId(angebot)) : undefined;
 const href = aktion?.url ?? ziel ?? '#';
 const label = aktion?.label ?? text ?? '';
 ---
 
-<div class="fest" data-fest data-ausblenden-bei={ausblendenBei} hidden>
+<div class="fest" data-fest data-ausblenden-bei={ausblendenBei} data-ab={ab} hidden>
   <p class="fest__zeile">{zeile}</p>
   <a class="button fest__knopf" href={href}>{label}</a>
 </div>
@@ -32,8 +34,10 @@ const label = aktion?.label ?? text ?? '';
   if (fest) {
     const ziel = fest.dataset.ausblendenBei ? document.querySelector(fest.dataset.ausblendenBei) : null;
     let zielSichtbar = false;
+    const start = fest.dataset.ab ? document.querySelector(fest.dataset.ab) : null;
+    const erreicht = () => (start ? start.getBoundingClientRect().top < window.innerHeight * 0.6 : window.scrollY > window.innerHeight * 0.8);
     const aktualisiere = () => {
-      fest.hidden = !(window.scrollY > window.innerHeight * 0.8 && !zielSichtbar);
+      fest.hidden = !(erreicht() && !zielSichtbar);
     };
     if (ziel) {
       new IntersectionObserver((e) => {
@@ -47,19 +51,21 @@ const label = aktion?.label ?? text ?? '';
 </script>
 
 <style>
+  /* Seit „Klarheit“ (14.12.2026) eine dunkle, schwebende Leiste mit zitronengelbem Knopf */
   .fest {
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
     z-index: 60;
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-    background: var(--papier-hell);
-    border-top: 1px solid var(--linie);
-    box-shadow: 0 -6px 18px rgba(34, 48, 44, 0.08);
+    padding: 8px 8px 8px 20px;
+    background: var(--tinte);
+    color: var(--kalk);
+    border-radius: 999px;
+    box-shadow: 0 12px 32px -12px rgba(20, 32, 28, 0.55);
   }
 
   .fest[hidden] {
@@ -73,10 +79,15 @@ const label = aktion?.label ?? text ?? '';
     flex: 1;
   }
 
-  .fest__knopf {
+  .fest__knopf,
+  .fest__knopf:hover,
+  .fest__knopf:focus-visible {
     flex: none;
     min-height: 44px;
     padding-inline: 18px;
+    background: var(--zitrone);
+    border-color: var(--zitrone);
+    color: var(--tinte);
   }
 
   @media (min-width: 761px) {

@@ -84,7 +84,7 @@ if (!g.__angeboteGeprueft) {
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#f5f2eb" />
+    <meta name="theme-color" content="#f4f1ea" />
     <!-- Bestätigung der Website im Pinterest-Unternehmenskonto (seit 24.11.2026). Öffentlicher Prüfcode, nicht entfernen, solange das Konto die Website nutzt. -->
     <meta name="p:domain_verify" content="9868e7830390d7d08099c5f6d343b5cc" />
     <meta property="og:type" content={ogTyp} />
@@ -253,7 +253,7 @@ if (!g.__angeboteGeprueft) {
     font-size: 15px;
     color: var(--tinte);
     text-decoration: none;
-    background-image: linear-gradient(var(--terrakotta), var(--terrakotta));
+    background-image: linear-gradient(var(--zitrone), var(--zitrone));
     background-repeat: no-repeat;
     background-size: 0% 1.5px;
     background-position: 0 calc(50% + 0.9em);
@@ -307,27 +307,16 @@ if (!g.__angeboteGeprueft) {
     overflow: hidden;
   }
 
-  /* Der Faden läuft durch den Footer und endet beim Slogan in einem Punkt: dem Ziel */
+  /* Vor dem Slogan steht der Zitronenpunkt (seit „Klarheit“ ohne den Faden) */
   .fuss__slogan {
-    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
   }
 
   .fuss__slogan::before {
     content: '';
-    position: absolute;
-    left: calc(-1 * var(--faden-abstand));
-    bottom: 50%;
-    height: 2000px;
-    width: 1px;
-    background: color-mix(in srgb, var(--linie) 70%, transparent);
-  }
-
-  .fuss__slogan::after {
-    content: '';
-    position: absolute;
-    left: calc(-1 * var(--faden-abstand) - 4.5px);
-    top: 50%;
-    margin-top: -5px;
+    flex: 0 0 auto;
     width: 10px;
     height: 10px;
     border-radius: 50%;
@@ -352,7 +341,8 @@ if (!g.__angeboteGeprueft) {
     margin-top: 8px;
     font-family: var(--schrift-titel);
     font-style: italic;
-    font-size: 18px;
+    font-variation-settings: 'opsz' 144, 'SOFT' 100, 'WONK' 1;
+    font-size: 20px;
     color: var(--kalk);
   }
 
@@ -371,7 +361,7 @@ if (!g.__angeboteGeprueft) {
     align-items: center;
     min-height: 44px;
     color: var(--kalk);
-    text-decoration-color: var(--terrakotta-hell);
+    text-decoration-color: var(--zitrone);
   }
 
   .fuss__knopf {
@@ -384,7 +374,7 @@ if (!g.__angeboteGeprueft) {
     font: inherit;
     color: var(--kalk);
     text-decoration: underline;
-    text-decoration-color: var(--terrakotta-hell);
+    text-decoration-color: var(--zitrone);
     cursor: pointer;
   }
 
