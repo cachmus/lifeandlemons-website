@@ -18,6 +18,7 @@ import AngebotsVergleich from '../components/AngebotsVergleich.astro';
 import Stimmen from '../components/Stimmen.astro';
 import ZahlBeleg from '../components/ZahlBeleg.astro';
 import BlickInsSpiel from '../components/BlickInsSpiel.astro';
+import NewsletterKurz from '../components/NewsletterKurz.astro';
 import { journalDaten, tryALifeDaten, kursbuchDaten, faqDaten } from '../config/strukturierteDaten';
 import { site, seiten, tryALifeAnkuendigung } from '../config/site';
 import { angebotNachId, aktuellerPreis, bestellHinweis, formatEuro } from '../config/angebote';
@@ -319,6 +320,10 @@ const hilft = [
         <Polaroid bild={zweitesFoto} alt="Christine Achmus vor einer terrakottafarbenen Wand" name="Christine" bildposition="50% 30%" />
       </div>
     </div>
+    <!-- Newsletter-Einstieg weiter oben, der Abschnitt „Post von mir“ ganz unten bleibt (Christine, 14.12.2026) -->
+    <div class="container ueber__newsletter">
+      <NewsletterKurz kennung="start" />
+    </div>
   </section>
 
   <!-- Stimmen erscheinen erst, wenn in src/config/belege.ts echte Stimmen mit Einwilligung stehen (Audit heycatch, D3.2) -->
@@ -442,6 +447,14 @@ const hilft = [
 <style>
   .hero__demo {
     margin-top: -8px;
+  }
+
+  .ueber__newsletter {
+    margin-top: clamp(32px, 5vw, 64px);
+  }
+
+  .ueber__newsletter :global(.nl) {
+    max-width: 760px;
   }
 
   .einstieg__spiel {

@@ -22,6 +22,7 @@ import { angebotNachId, aktuellerPreis, formatEuro } from '../config/angebote';
 import BlickInsSpiel from '../components/BlickInsSpiel.astro';
 import BlickInsBuch from '../components/BlickInsBuch.astro';
 import Stimmen from '../components/Stimmen.astro';
+import Interessentenliste from '../components/Interessentenliste.astro';
 import { tryALifeDaten, kursbuchDaten, ids } from '../config/strukturierteDaten';
 import talBild from '../assets/try-a-life-tal.jpg';
 import wortmarke from '../assets/try-a-life-wortmarke.png';
@@ -451,6 +452,15 @@ const haeufigeFragen = [
       </div>
     </div>
   </section>
+
+  <!-- Newsletter als Schluss wie auf der Startseite (Christine, 14.12.2026), Wortlaut wie dort -->
+  <Interessentenliste
+    label="10 · In Verbindung bleiben"
+    titel="Post von"
+    pivot="mir"
+    text="Im Newsletter bekommst du Impulse zu Orientierung und Lebenszielen. Abmelden kannst du dich jederzeit."
+    vorauswahl={['newsletter']}
+  />
 
   <FesterKnopf zeile="Try a Life · App oder Workbook" angebot="try-a-life" />
 </Base>

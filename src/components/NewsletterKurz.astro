@@ -1,0 +1,61 @@
+---
+/**
+ * Kurzer Newsletter-Einstieg mitten auf einer Seite: Überschrift, ein Satz, E-Mail-Feld (Christine, 14.12.2026:
+ * „Wir sollten viel mehr Anlass schaffen, den Newsletter zu abonnieren“).
+ * Wortlaut wie im Abschnitt „Post von mir“ der Startseite (Vorschlag zur Freigabe vom 21.11.2026).
+ * Nutzt WartelisteKurz mit der Brevo-Liste des Newsletters (#10), Double-Opt-in über dasselbe Brevo-Formular.
+ */
+import WartelisteKurz from './WartelisteKurz.astro';
+import { newsletter } from '../config/site';
+
+interface Props {
+  /** Eindeutiger Teil der Feld-IDs auf der Seite */
+  kennung: string;
+  ueberschriftEbene?: 'h2' | 'h3';
+}
+
+const { kennung, ueberschriftEbene = 'h2' } = Astro.props;
+const liste = newsletter.interessen.find((i) => i.id === 'newsletter')!.brevoListe;
+const Ueberschrift = ueberschriftEbene;
+---
+
+<aside class="nl" aria-labelledby={`nl-${kennung}`}>
+  <p class="nl__kennzeile">Newsletter</p>
+  <Ueberschrift class="nl__titel" id={`nl-${kennung}`}>Post von <span class="pivot">mir</span></Ueberschrift>
+  <p class="nl__text">Im Newsletter bekommst du Impulse zu Orientierung und Lebenszielen. Abmelden kannst du dich jederzeit.</p>
+  <WartelisteKurz liste={liste} kennung={`nl-${kennung}`} knopf="Eintragen" />
+</aside>
+
+<style>
+  .nl {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: clamp(20px, 3vw, 32px);
+    background: var(--papier-hell);
+    border: 1px solid var(--linie);
+    border-left: 3px solid var(--terrakotta);
+  }
+
+  .nl__kennzeile {
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--terrakotta-tief);
+  }
+
+  .nl__titel {
+    margin: 0;
+    font-family: var(--schrift-titel);
+    font-size: clamp(26px, 2.4vw, 34px);
+    line-height: 1.1;
+  }
+
+  .nl__text {
+    margin: 0 0 6px;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+</style>

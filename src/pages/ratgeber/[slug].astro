@@ -11,6 +11,7 @@ import JournalKarte from '../../components/JournalKarte.astro';
 import FormateVergleich from '../../components/FormateVergleich.astro';
 import VorlageKarte from '../../components/VorlageKarte.astro';
 import { site, seiten } from '../../config/site';
+import NewsletterKurz from '../../components/NewsletterKurz.astro';
 import { artikelModule, artikel, artikelPfad, themen, themaPfad, aufmacher, seitentitelVon, weiterlesenFuer, journalLinkAus } from '../../config/ratgeber';
 import { artikelDaten } from '../../config/strukturierteDaten';
 // Aquarell-Porträt nach Christines Foto (von Christine erstellt und freigegeben, 16.11.2026)
@@ -137,6 +138,11 @@ const sprungziele = [
             </p>
             <a class="textlink" href={seiten.ueberMich} rel="author">Mehr über mich und meine Artikel</a>
           </div>
+        </div>
+
+        {/* Newsletter-Einstieg nach dem Lesen (Christine, 14.12.2026) */}
+        <div class="artikel__newsletter">
+          <NewsletterKurz kennung="artikel" />
         </div>
 
         {
@@ -604,6 +610,10 @@ const sprungziele = [
 
   .prosa :global(strong) {
     color: var(--tinte);
+  }
+
+  .artikel__newsletter {
+    margin-top: 40px;
   }
 
   .autorin {
