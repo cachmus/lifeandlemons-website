@@ -14,6 +14,9 @@ titel: 'Wer will ich sein? 10 Fragen, mit denen du deine Antwort findest'
 seitentitel: 'Wer will ich sein? 10 Fragen'
 kurztitel: 'Wer will ich sein?'
 beschreibung: 'Ich habe mir diese Frage zum ersten Mal mit 19 gestellt. Mit diesen 10 Fragen findest du deine eigene Antwort und probierst sie im Alltag aus.'
+# Pin-Titel für den Feed, von Christine freigegeben am 15.12.2026 (Website-Chat); Beschreibung und Bild wie im Artikel
+pin:
+  titel: 'Selbstreflexion: 10 Fragen, mit denen du herausfindest, wer du sein willst'
 thema: orientierung
 hauptbegriff: 'Wer will ich sein'
 veroeffentlicht: '2026-12-08'

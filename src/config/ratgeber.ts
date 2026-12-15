@@ -5,6 +5,8 @@
  * ohne Link und ohne eigene Seite; mit Artikeln führen sie auf /ratgeber/thema/<id>/.
  * Bilder: Aquarellmotive aus Christines Bestand (Game/Stil_Design_Bilder_Motive, Rechte bei Christine, bestätigt 16.11.2026).
  * Neuer Artikel: Aufmacher in src/assets/ratgeber/ ablegen und unten in `aufmacher` eintragen.
+ * Für Pinterest kann ein Artikel im Frontmatter unter `pin` einen eigenen Pin-Titel, eine Pin-Beschreibung und ein
+ * Pin-Bild (Datei in src/assets/ratgeber/pins/) bekommen; der Feed /rss.xml nimmt sie statt Titel, Beschreibung und Aufmacher.
  */
 import type { ImageMetadata } from 'astro';
 import type { VorlageId } from './site';
@@ -106,6 +108,15 @@ export interface Artikel {
   journalKarte?: { titel: string; text: string };
   /** Freie Vorlage zum Download nach „Kurz gesagt“; `datei` ist ein Schlüssel aus `vorlagen` in site.ts */
   vorlage?: { datei: VorlageId; titel: string; text: string };
+  /**
+   * Nur für den Pin, den Pinterest aus dem Feed /rss.xml macht (Festlegung 08.12.2026, Umbau 15.12.2026, Christine).
+   * `titel`: beginnt mit dem Suchbegriff, höchstens 100 Zeichen (Content-Leitfaden).
+   * `beschreibung`: höchstens 800 Zeichen.
+   * `bild`: Dateiname eines Pin-Bilds im Format 2:3 (1000 × 1500) in src/assets/ratgeber/pins/; `bildAlt` gibt den Text auf dem Bild wieder.
+   * Fehlt eine Angabe, nimmt der Feed Artikeltitel, Beschreibung und Aufmacherbild.
+   * Pinterest macht aus jedem Artikel nur einmal einen Pin: Spätere Änderungen erreichen einen schon erstellten Pin nicht.
+   */
+  pin?: { titel?: string; beschreibung?: string; bild?: string; bildAlt?: string };
 }
 
 type Modul = { frontmatter: Omit<Artikel, 'slug'>; Content: unknown; getHeadings: () => { depth: number; slug: string; text: string }[] };
@@ -122,6 +133,15 @@ export const artikel: Artikel[] = artikelModule
   .sort((a, b) => (b.veroeffentlicht > a.veroeffentlicht ? 1 : -1));
 
 export const artikelPfad = (slug: string) => `/ratgeber/${slug}/`;
+
+const pinBildModule = import.meta.glob<{ default: ImageMetadata }>('../assets/ratgeber/pins/*.{jpg,png}', { eager: true });
+
+/** Pin-Bild zu einem Dateinamen aus `pin.bild`; ein Tippfehler im Dateinamen bricht den Build ab */
+export const pinBild = (datei: string) => {
+  const modul = pinBildModule[`../assets/ratgeber/pins/${datei}`];
+  if (!modul) throw new Error(`Pin-Bild nicht gefunden: src/assets/ratgeber/pins/${datei}`);
+  return modul.default;
+};
 
 /**
  * Übersicht einer Rubrik unter /ratgeber/thema/<id>/ (seit 27.11.2026, Christine: Rubriken und „N Artikel“ führen auf eine Übersicht).

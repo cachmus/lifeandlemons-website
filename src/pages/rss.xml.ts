@@ -2,12 +2,14 @@
  * RSS-Feed des Ratgebers unter /rss.xml (23.11.2026, für das automatische Veröffentlichen auf Pinterest).
  * Pinterest liest den Feed einmal am Tag und macht aus jedem neuen Artikel einen Pin. Dafür braucht jeder Eintrag
  * ein Bild: Das Aufmacherbild aus src/config/ratgeber.ts wird als JPG im Hochformat ausgeliefert (1000 px breit).
+ * Seit 15.12.2026 kann ein Artikel unter `pin` im Frontmatter eigenen Titel, eigene Beschreibung und eigenes Pin-Bild haben;
+ * der Feed nimmt dann diese Angaben (Festlegung vom 08.12.2026, Christine).
  * Ohne zusätzliches Paket gebaut (Hinweis in CLAUDE.md zu neuen Abhängigkeiten).
  */
 import type { APIRoute } from 'astro';
 import { getImage } from 'astro:assets';
 import { site } from '../config/site';
-import { artikel, artikelPfad, aufmacher } from '../config/ratgeber';
+import { artikel, artikelPfad, aufmacher, pinBild } from '../config/ratgeber';
 
 const adresse = (pfad: string) => new URL(pfad, site.url).href;
 
@@ -22,7 +24,13 @@ export const GET: APIRoute = async () => {
   const eintraege = await Promise.all(
     artikel.map(async (a) => {
       const link = adresse(artikelPfad(a.slug));
-      const bild = aufmacher[a.slug];
+      const titel = a.pin?.titel ?? a.titel;
+      const beschreibung = a.pin?.beschreibung ?? a.beschreibung;
+      if (titel.length > 100) throw new Error(`Pin-Titel länger als 100 Zeichen: ${a.slug}`);
+      if (beschreibung.length > 800) throw new Error(`Pin-Beschreibung länger als 800 Zeichen: ${a.slug}`);
+      const bild = a.pin?.bild
+        ? { bild: pinBild(a.pin.bild), alt: a.pin.bildAlt ?? titel }
+        : aufmacher[a.slug];
       let bildZeile = '';
       if (bild) {
         const jpg = await getImage({ src: bild.bild, width: 1000, format: 'jpg' });
@@ -35,10 +43,10 @@ export const GET: APIRoute = async () => {
       }
       return [
         '    <item>',
-        `      <title>${xml(a.titel)}</title>`,
+        `      <title>${xml(titel)}</title>`,
         `      <link>${xml(link)}</link>`,
         `      <guid isPermaLink="true">${xml(link)}</guid>`,
-        `      <description>${xml(a.beschreibung)}</description>`,
+        `      <description>${xml(beschreibung)}</description>`,
         `      <pubDate>${rssDatum(a.veroeffentlicht)}</pubDate>`,
         bildZeile,
         '    </item>',
