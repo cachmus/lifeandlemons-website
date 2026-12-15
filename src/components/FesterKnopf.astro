@@ -1,6 +1,8 @@
 ---
 /**
  * Fester Knopf am unteren Rand, nur am Handy (Neugestaltung, entschieden 16.11.2026).
+ * Seit 15.12.2026 ein kleiner Knopf unten links ohne Leiste: Unten rechts liegt das Netlify-Abzeichen
+ * „Powered by Netlify“, dort kommt nichts Mitscrollendes hin (Festlegung, Christine). Beschriftung deshalb kurz halten.
  * Erscheint nach dem ersten Bildschirm und verschwindet, solange das Ziel (Formular oder Kaufbereich) sichtbar ist.
  * Mit `angebot` kommen Ziel und Beschriftung aus src/config/angebote.ts (wie AngebotButton), sonst aus `text` und `ziel`.
  */
@@ -10,7 +12,7 @@ interface Props {
   text?: string;
   ziel?: string;
   angebot?: string;
-  /** Kurzer Satz links neben dem Knopf */
+  /** Kurzer Satz, der den Knopf für Screenreader einordnet, z. B. „Try a Life · ab 39 €“ */
   zeile: string;
   /** Element, bei dessen Sichtbarkeit der Knopf ausgeblendet wird, z. B. '#anfordern' */
   ausblendenBei?: string;
@@ -25,8 +27,7 @@ const label = aktion?.label ?? text ?? '';
 ---
 
 <div class="fest" data-fest data-ausblenden-bei={ausblendenBei} data-ab={ab} hidden>
-  <p class="fest__zeile">{zeile}</p>
-  <a class="button fest__knopf" href={href}>{label}</a>
+  <a class="button fest__knopf" href={href}><span class="nur-screenreader">{zeile}: </span>{label}</a>
 </div>
 
 <script>
@@ -51,43 +52,33 @@ const label = aktion?.label ?? text ?? '';
 </script>
 
 <style>
-  /* Seit „Klarheit“ (14.12.2026) eine dunkle, schwebende Leiste mit zitronengelbem Knopf */
+  /* Kleiner zitronengelber Knopf unten links; rechts bleibt Platz für das Netlify-Abzeichen (rund 180 px) */
   .fest {
     position: fixed;
     left: 12px;
-    right: 12px;
-    bottom: calc(12px + env(safe-area-inset-bottom));
+    bottom: calc(16px + env(safe-area-inset-bottom));
     z-index: 60;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 8px 8px 8px 20px;
-    background: var(--tinte);
-    color: var(--kalk);
-    border-radius: 999px;
-    box-shadow: 0 12px 32px -12px rgba(20, 32, 28, 0.55);
+    max-width: calc(100vw - 204px);
   }
 
   .fest[hidden] {
     display: none;
   }
 
-  .fest__zeile {
-    margin: 0;
-    font-size: 14px;
-    line-height: 1.3;
-    flex: 1;
-  }
-
   .fest__knopf,
   .fest__knopf:hover,
   .fest__knopf:focus-visible {
-    flex: none;
-    min-height: 44px;
+    max-width: 100%;
+    min-height: 48px;
     padding-inline: 18px;
+    font-size: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     background: var(--zitrone);
     border-color: var(--zitrone);
     color: var(--tinte);
+    box-shadow: 0 10px 28px -10px rgba(20, 32, 28, 0.6);
   }
 
   @media (min-width: 761px) {

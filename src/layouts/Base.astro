@@ -296,6 +296,13 @@ if (!g.__angeboteGeprueft) {
     padding: clamp(56px, 7vw, 96px) 0 clamp(40px, 5vw, 64px);
   }
 
+  /* Am Handy unten Platz für den festen Knopf links und das Netlify-Abzeichen rechts, damit die letzten Links frei bleiben (15.12.2026) */
+  @media (max-width: 760px) {
+    .fuss {
+      padding-bottom: 104px;
+    }
+  }
+
   /* Ohne dunklen Schlussabschnitt fließt die Seite im Footer selbst in die Tinte */
   .fuss--uebergang {
     --uebergang: clamp(120px, 16vw, 220px);

@@ -134,7 +134,8 @@ export const hinweisleiste = {
   linkText: 'Ansehen',
   ziel: seiten.tryALife,
   /** Auf diesen Seiten (Anfang des Pfads) erscheint die Leiste nicht */
-  ausblendenAuf: [seiten.tryALife, '/danke/'],
+  // Journal seit 15.12.2026 ohne Leiste: die Seite hat nur ein Ziel (Christine)
+  ausblendenAuf: [seiten.tryALife, seiten.journal, '/danke/'],
   wiederNachTagen: 7,
 } as const;
 
