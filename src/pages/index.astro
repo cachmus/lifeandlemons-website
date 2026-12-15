@@ -465,7 +465,7 @@ const artikelTitel = (slug: string) => artikel.find((x) => x.slug === slug)?.kur
     </div>
   </section>
 
-  {Number.isFinite(abPreis) && <FesterKnopf zeile={`Try a Life · ab ${formatEuro(abPreis)}`} text="Jetzt ansehen" ziel="#kaufen" ab="#ergebnis" ausblendenBei="#kaufen" />}
+  {Number.isFinite(abPreis) && <FesterKnopf zeile="Try a Life" text={`Ab ${formatEuro(abPreis)} ansehen`} ziel="#kaufen" ab="#ergebnis" ausblendenBei="#kaufen" />}
 </Base>
 
 <script>
