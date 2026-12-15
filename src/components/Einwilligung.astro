@@ -81,7 +81,8 @@ import { seiten } from '../config/site';
     background: var(--tinte);
     color: var(--kalk);
     border-top: 1px solid var(--terrakotta-hell);
-    padding: 20px 0;
+    /* Unten Platz für das Netlify-Abzeichen „Powered by Netlify“ (unten rechts, rund 180 × 64 px), damit es die Knöpfe nicht verdeckt (Christine, 15.12.2026) */
+    padding: 20px 0 calc(80px + env(safe-area-inset-bottom));
   }
 
   .einwilligung[hidden] {
