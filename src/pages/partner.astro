@@ -10,6 +10,7 @@
  * - Rabattcodes aus Newsletter und Geschenk: Rabatt wird von der Provision abgezogen (Digistore24, eingestellt am 09.12.2026).
  * - Partnerschaften werden in Digistore24 automatisch angenommen (Christine, 09.12.2026: „Besser ist auch die automatische Zulassung
  *   für Affiliates.“). Schritt „Freischaltung“ geändert, freigegeben von Christine am 09.12.2026 („Ja bitte ändern.“).
+ * - Seit 15.12.2026 drei Schritte: Anfrage per E-Mail entfällt, weil die Zulassung automatisch läuft (Christine).
  * - Sätze zum Übernehmen: Untertitel „Wie willst du wirklich leben?“ (Workbook-Titel), Ergebnissatz (Fehlerkatalog Regel 34),
  *   Beschreibung aus Christines Fassung im Newsletter Dezember 2026 (09.12.2026; nur der Einstieg „Wenn du diese Frage gründlich
  *   angehen willst, gibt dir …“ ist zu „Try a Life gibt dir …“ verkürzt), Satz zur Zielgruppe aus dem Jahresabschluss-Journal, Seite 17.
@@ -42,7 +43,6 @@ const produkte = ['try-a-life', 'kursbuch'].map((id) => {
 });
 
 const beispielLink = `${site.url}${seiten.tryALife}?aff=DEINE-ID`;
-const anfrage = `mailto:${site.kontaktEmail}?subject=${encodeURIComponent('Partnerschaft Try a Life')}&body=${encodeURIComponent('Hallo Christine,\n\nich möchte Try a Life empfehlen. Meine Digistore24-ID: \n\n')}`;
 const frage = `mailto:${site.kontaktEmail}?subject=${encodeURIComponent('Frage zum Partnerprogramm Try a Life')}`;
 
 const schritte = [
@@ -52,13 +52,8 @@ const schritte = [
     link: { href: 'https://www.digistore24.com/de/affiliate', text: 'Zu Digistore24' },
   },
   {
-    titel: 'Partnerschaft anfragen',
-    text: 'Nutze den Einladungslink, den du von mir bekommen hast, oder schick mir deine Digistore24-ID per E-Mail.',
-    link: { href: anfrage, text: 'E-Mail mit deiner ID schreiben' },
-  },
-  {
-    titel: 'Freischaltung',
-    text: 'Digistore24 schaltet deine Partnerschaft automatisch frei.',
+    titel: 'Partnerschaft starten',
+    text: 'Such Try a Life im Marktplatz von Digistore24 oder nutze den Einladungslink, den du von mir bekommen hast. Digistore24 schaltet deine Partnerschaft automatisch frei.',
   },
   {
     titel: 'Mit deinem Link empfehlen',
@@ -221,7 +216,7 @@ const bitteNicht = [
     <div class="container">
       <div class="kopfblock">
         <p class="label">03 · So geht es</p>
-        <h2 id="anmelden-titel" class="zeile">In vier Schritten zu deinem <span class="pivot">Link</span></h2>
+        <h2 id="anmelden-titel" class="zeile">In drei Schritten zu deinem <span class="pivot">Link</span></h2>
       </div>
       <ol class="schritte">
         {
