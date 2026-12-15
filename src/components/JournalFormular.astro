@@ -1,7 +1,8 @@
 ---
 /**
  * Anforderung des Jahresabschluss-Journals (Brevo, Double-Opt-in). Integrationspunkt: `journal` in src/config/site.ts.
- * Steht als letzter Abschnitt einer Seite (dunkler Schluss, Base mit dunklerSchluss).
+ * Steht als letzter Abschnitt einer Seite (dunkler Schluss, Base mit dunklerSchluss) oder mit `lage="mitte"` mitten auf der Seite,
+ * dann mit weichem Übergang zurück ins Helle (Journal-Seite seit 15.12.2026: Formular direkt nach dem Einstieg, Christine).
  *
  * Felder wie im HTML-Code des Brevo-Formulars „Life&Lemons · Jahresabschluss-Journal“:
  * EMAIL, email_address_check (leer, Schutz vor Bots), locale.
@@ -20,12 +21,13 @@ interface Props {
   pivot: string;
   nach?: string;
   text: string;
+  lage?: 'ende' | 'mitte';
 }
 
-const { label, titel, pivot, nach, text } = Astro.props;
+const { label, titel, pivot, nach, text, lage = 'ende' } = Astro.props;
 ---
 
-<section class="abschnitt abschnitt--ende journal-form" id="anfordern" aria-labelledby="anfordern-titel">
+<section class:list={['abschnitt', 'abschnitt--ende', 'journal-form', { 'journal-form--mitte': lage === 'mitte' }]} id="anfordern" aria-labelledby="anfordern-titel">
   <div class="container zwei-spalten">
     <div class="kopfblock">
       <p class="label">{label}</p>
@@ -129,6 +131,14 @@ const { label, titel, pivot, nach, text } = Astro.props;
 </script>
 
 <style>
+  /* Mitten auf der Seite: unten wieder weich ins Helle */
+  .journal-form--mitte {
+    padding-bottom: calc(var(--uebergang) + var(--abschnitt) * 0.6);
+    background:
+      linear-gradient(to top, var(--kalk) 0, color-mix(in oklab, var(--kalk) 50%, var(--tinte)) calc(var(--uebergang) * 0.5), transparent var(--uebergang)),
+      var(--verlauf-ende);
+  }
+
   .journal-form__form {
     display: flex;
     flex-direction: column;

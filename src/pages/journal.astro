@@ -69,7 +69,6 @@ const teile = [
 ---
 
 <Base
-  dunklerSchluss
   title="Jahresrückblick: Wer will ich in 12 Monaten sein?"
   markeImTitel={false}
   description="Kostenloses Journal für deinen persönlichen Jahresrückblick: Finde heraus, was dir im neuen Jahr wichtig ist, und plane einen ersten Schritt. PDF, 17 Seiten."
@@ -101,6 +100,14 @@ const teile = [
       </div>
     </div>
   </section>
+
+  <JournalFormular
+    lage="mitte"
+    label="Kostenlos anfordern"
+    titel="Hol dir dein"
+    pivot="Journal"
+    text="Trag deine E-Mail-Adresse ein und bestätige kurz deine Anmeldung. Direkt danach liegt dein Journal mit allen drei Fassungen in deinem Postfach, als Geschenk von mir."
+  />
 
   <section class="abschnitt" aria-labelledby="kennst-titel">
     <div class="container zwei-spalten">
@@ -242,18 +249,19 @@ const teile = [
         }
       </div>
     </div>
+    <div class="container schluss">
+      <a class="button" href="#anfordern">Journal kostenlos anfordern <span class="button__pfeil" aria-hidden="true">↑</span></a>
+    </div>
   </section>
 
-  <JournalFormular
-    label="06 · Kostenlos anfordern"
-    titel="Hol dir dein"
-    pivot="Journal"
-    text="Trag deine E-Mail-Adresse ein und bestätige kurz deine Anmeldung. Direkt danach liegt dein Journal mit allen drei Fassungen in deinem Postfach, als Geschenk von mir."
-  />
   <FesterKnopf zeile="Gratis-Journal für deinen Jahresrückblick" text="Journal holen" ziel="#anfordern" ausblendenBei="#anfordern" />
 </Base>
 
 <style>
+  .schluss {
+    margin-top: clamp(40px, 6vw, 72px);
+  }
+
   .kopf-abschnitt {
     padding: clamp(40px, 6vw, 96px) 0 clamp(56px, 7vw, 112px);
   }
