@@ -43,8 +43,12 @@ import { seiten } from '../config/site';
     return null;
   }
 
+  // Wer den Hinweis über den Link im Fuß geöffnet hat, landet nach der Wahl wieder dort (Tastaturbedienung, 15.12.2026)
+  let oeffner: HTMLElement | null = null;
+
   function zeigen(fokus: boolean) {
     if (!banner) return;
+    oeffner = fokus && document.activeElement instanceof HTMLElement ? document.activeElement : null;
     banner.hidden = false;
     if (fokus) banner.querySelector<HTMLButtonElement>('[data-wahl="nein"]')?.focus();
   }
@@ -60,7 +64,10 @@ import { seiten } from '../config/site';
         // HeyCatch sofort an- oder abschalten, nicht erst beim nächsten Seitenaufruf
         if (knopf.dataset.wahl === 'ja') analytics.optInCapturing();
         else analytics.optOutCapturing();
+        const fokusImHinweis = banner.contains(document.activeElement);
         banner.hidden = true;
+        // Fokus nicht im Nichts verlieren: zurück zum Öffner oder an den Anfang des Inhalts
+        if (fokusImHinweis) (oeffner ?? document.getElementById('inhalt'))?.focus({ preventScroll: true });
       }),
     );
 

@@ -61,6 +61,13 @@ html {
   scroll-padding-top: 96px;
 }
 
+/* Am Handy steht unten links der feste Knopf (FesterKnopf): Fokus und Sprungziele nicht dahinter verschwinden lassen (WCAG 2.4.11, 15.12.2026) */
+@media (max-width: 760px) {
+  html {
+    scroll-padding-bottom: 96px;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;

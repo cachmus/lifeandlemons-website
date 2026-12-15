@@ -697,6 +697,40 @@ const sprungziele = [
 </style>
 
 <script>
+  /*
+   * Herkunft bis zum Journal-Formular durchreichen (Notion Nr. 107, Christine, 15.12.2026).
+   * Kommt jemand über einen Pin oder einen anderen Link mit Kampagnenangabe auf den Artikel, tragen die Links zum Journal
+   * diese Herkunft weiter, damit sie im Brevo-Feld QUELLE steht, etwa „pinterest/neujahrsvorsaetze/ratgeber“.
+   * Pins aus dem Ratgeber-Feed verlinken den Artikel ohne Kampagnenangabe; dann zählt die verweisende Seite, wenn sie zu Pinterest gehört.
+   * Es wird nichts gespeichert: Die Angabe gilt nur für die Links dieser Seite.
+   */
+  (() => {
+    const hier = new URLSearchParams(window.location.search);
+    let quelle = (hier.get('utm_source') ?? '').trim();
+    let medium = (hier.get('utm_medium') ?? '').trim();
+    if (!quelle) {
+      try {
+        if (/(^|\.)pinterest\.[a-z.]+$|^pin\.it$/.test(new URL(document.referrer).hostname)) {
+          quelle = 'pinterest';
+          medium = 'social';
+        }
+      } catch {
+        /* keine oder ungültige verweisende Seite */
+      }
+    }
+    if (!quelle) return;
+    document.querySelectorAll<HTMLAnchorElement>('a[href*="/journal/"]').forEach((link) => {
+      const ziel = new URL(link.href, window.location.href);
+      if (ziel.origin !== window.location.origin || ziel.pathname !== '/journal/') return;
+      const kampagne = ziel.searchParams.get('utm_campaign') ?? hier.get('utm_campaign') ?? '';
+      ziel.searchParams.set('utm_source', quelle);
+      ziel.searchParams.set('utm_medium', medium || 'website');
+      if (kampagne) ziel.searchParams.set('utm_campaign', kampagne);
+      ziel.searchParams.set('utm_content', 'ratgeber');
+      link.href = ziel.pathname + ziel.search + ziel.hash;
+    });
+  })();
+
   // Inhaltsverzeichnis in der Randspalte: Der Abschnitt, in dem gerade gelesen wird, trägt aria-current.
   const links = [...document.querySelectorAll<HTMLAnchorElement>('.inhalt a[data-ziel]')];
   const ziele = links.map((l) => document.getElementById(l.dataset.ziel ?? ''));

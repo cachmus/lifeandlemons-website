@@ -1,11 +1,12 @@
 /**
  * Strukturierte Daten (JSON-LD) für Suchmaschinen.
  * Sie sind auf der Seite unsichtbar und beschreiben, wer hinter Life&Lemons steht, wo und für wen.
- * Alle Angaben kommen aus site.ts und angebote.ts; hier wird nichts zusätzlich behauptet.
+ * Alle Angaben kommen aus site.ts, angebote.ts, den Ratgeber-Rubriken und der Seite /ueber-mich/; hier wird nichts zusätzlich behauptet.
  * Prüfen lassen sich die Daten mit https://validator.schema.org (Adresse der Seite eingeben).
  */
 import { site, seiten } from './site';
 import { angebotNachId, aktuellerPreis, istBuchbar, type Angebot } from './angebote';
+import { themen } from './ratgeber';
 
 const adresse = (pfad: string) => new URL(pfad, site.url).href;
 
@@ -110,6 +111,15 @@ export function grunddaten(): Knoten[] {
       worksFor: { '@id': ids.organisation },
       homeLocation: { '@type': 'City', name: site.ort.stadt },
       sameAs: profile(),
+      // Autorenschaft ergänzt am 15.12.2026 (Notion Nr. 56), Angaben wie auf /ueber-mich/ und in den Ratgeber-Rubriken
+      description: `${site.rolle} in ${site.ort.stadt}. Master in Bildungswissenschaften mit Schwerpunkt Pädagogische Psychologie, Erfahrung im Projektmanagement mit großen technischen Vorhaben, vielfältigen Teams und Veränderungsprozessen.`,
+      knowsAbout: ['Pädagogische Psychologie', 'Projektmanagement', ...themen.map((t) => t.label)],
+      hasCredential: {
+        '@type': 'EducationalOccupationalCredential',
+        credentialCategory: 'degree',
+        educationalLevel: 'Master',
+        name: 'Master in Bildungswissenschaften mit Schwerpunkt Pädagogische Psychologie',
+      },
     },
   ];
 }
@@ -244,7 +254,7 @@ export function artikelDaten(a: {
       inLanguage: 'de-DE',
       datePublished: a.veroeffentlicht,
       dateModified: a.aktualisiert ?? a.veroeffentlicht,
-      author: { '@id': ids.person },
+      author: { '@type': 'Person', '@id': ids.person, name: site.inhaberin, url: adresse(seiten.ueberMich) },
       publisher: { '@id': ids.organisation },
       // Seit 25.11.2026 das Aufmacherbild des Artikels statt immer des Markenbilds (Ratgeber-Leitfaden)
       image: adresse(a.bild ?? '/marke/og-bild.png'),
