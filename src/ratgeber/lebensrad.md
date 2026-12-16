@@ -7,10 +7,12 @@
 # am 25.11.2026). Freie Vorlage als PDF ohne Anmeldung (Entscheidung Christine, 25.11.2026), Pfad in `vorlagen`
 # (src/config/site.ts), Bauskript lebensrad_vorlage.py im Ordner _Quelle_Journal. Aufmacher: Seite 2 der Vorlage als Beispiel.
 # Text überarbeitet von Christine im Doc „Reintext Ratgeberartikel Lebensrad“ (25.11.2026), wörtlich übernommen.
+# Beschreibung am 09.12.2026 neu, aus Christines Sicht und mit Sätzen aus ihrem Text (Christine: „sehr holprig“, „klingt nach Claude“,
+# „Besser ist immer der Eindruck, dass der Artikel von einer realen Person kommt, nicht von irgendeiner Expertise“).
 titel: 'Lebensrad: Vorlage, Anleitung und Auswertung mit 9 Lebensbereichen'
 seitentitel: 'Lebensrad: Vorlage mit 9 Bereichen'
 kurztitel: 'Lebensrad: Vorlage und Anleitung'
-beschreibung: 'Mit dem Lebensrad siehst du in rund 15 Minuten, wo du gerade stehst: Anleitung, alle 9 Bereiche erklärt, Auswertung und eine kostenlose Vorlage als PDF.'
+beschreibung: 'In meinem Lebensrad stehen 9 Bereiche. Ich zeige dir, wie du damit in rund 15 Minuten siehst, wo du gerade stehst. Die Vorlage gibt es kostenlos als PDF.'
 thema: orientierung
 hauptbegriff: 'Lebensrad'
 veroeffentlicht: '2026-11-27'
@@ -21,8 +23,8 @@ kurz:
   - 'Liegen Körper und Innenleben ganz unten, kümmerst du dich zuerst um diese Grundlagen.'
   - 'Füll das Rad alle drei Monate neu aus. So siehst du, wie sich deine Bereiche über die Zeit entwickeln.'
 quellen:
-  - titel: 'Burnett, B. & Evans, D. (2016): Designing Your Life. How to Build a Well-Lived, Joyful Life. New York: Knopf.'
-    url: 'https://www.penguinrandomhouse.com/books/249885/designing-your-life-by-bill-burnett-and-dave-evans'
+  - titel: 'Burnett, B. & Evans, D. (2016): Mach, was Du willst. Design Thinking fürs Leben. Berlin: Econ. Originalausgabe: Designing Your Life. New York: Knopf.'
+    url: 'https://www.thalia.de/shop/home/artikeldetails/A1039595043'
   - titel: 'Zaccaro, A., Piarulli, A., Laurino, M., Garbella, E., Menicucci, D., Neri, B. & Gemignani, A. (2018): How breath-control can change your life: A systematic review on psycho-physiological correlates of slow breathing. Frontiers in Human Neuroscience, 12, 353.'
     url: 'https://doi.org/10.3389/fnhum.2018.00353'
 verwandt:

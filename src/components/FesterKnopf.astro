@@ -1,6 +1,8 @@
 ---
 /**
  * Fester Knopf am unteren Rand, nur am Handy (Neugestaltung, entschieden 16.11.2026).
+ * Seit 15.12.2026 ein kleiner Knopf unten links ohne Leiste: Unten rechts liegt das Netlify-Abzeichen
+ * „Powered by Netlify“, dort kommt nichts Mitscrollendes hin (Festlegung, Christine). Beschriftung deshalb kurz halten.
  * Erscheint nach dem ersten Bildschirm und verschwindet, solange das Ziel (Formular oder Kaufbereich) sichtbar ist.
  * Mit `angebot` kommen Ziel und Beschriftung aus src/config/angebote.ts (wie AngebotButton), sonst aus `text` und `ziel`.
  */
@@ -10,21 +12,22 @@ interface Props {
   text?: string;
   ziel?: string;
   angebot?: string;
-  /** Kurzer Satz links neben dem Knopf */
+  /** Kurzer Satz, der den Knopf für Screenreader einordnet, z. B. „Try a Life · ab 39 €“ */
   zeile: string;
   /** Element, bei dessen Sichtbarkeit der Knopf ausgeblendet wird, z. B. '#anfordern' */
   ausblendenBei?: string;
+  /** Element, ab dem der Knopf erscheint (Startseite: ab dem Ergebnis, Christine, 14.12.2026); sonst nach dem ersten Bildschirm */
+  ab?: string;
 }
 
-const { text, ziel, angebot, zeile, ausblendenBei } = Astro.props;
+const { text, ziel, angebot, zeile, ausblendenBei, ab } = Astro.props;
 const aktion = angebot ? aktuelleAktion(angebotNachId(angebot)) : undefined;
 const href = aktion?.url ?? ziel ?? '#';
 const label = aktion?.label ?? text ?? '';
 ---
 
-<div class="fest" data-fest data-ausblenden-bei={ausblendenBei} hidden>
-  <p class="fest__zeile">{zeile}</p>
-  <a class="button fest__knopf" href={href}>{label}</a>
+<div class="fest" data-fest data-ausblenden-bei={ausblendenBei} data-ab={ab} hidden>
+  <a class="button fest__knopf" href={href}><span class="nur-screenreader">{zeile}: </span>{label}</a>
 </div>
 
 <script>
@@ -32,8 +35,10 @@ const label = aktion?.label ?? text ?? '';
   if (fest) {
     const ziel = fest.dataset.ausblendenBei ? document.querySelector(fest.dataset.ausblendenBei) : null;
     let zielSichtbar = false;
+    const start = fest.dataset.ab ? document.querySelector(fest.dataset.ab) : null;
+    const erreicht = () => (start ? start.getBoundingClientRect().top < window.innerHeight * 0.6 : window.scrollY > window.innerHeight * 0.8);
     const aktualisiere = () => {
-      fest.hidden = !(window.scrollY > window.innerHeight * 0.8 && !zielSichtbar);
+      fest.hidden = !(erreicht() && !zielSichtbar);
     };
     if (ziel) {
       new IntersectionObserver((e) => {
@@ -47,36 +52,33 @@ const label = aktion?.label ?? text ?? '';
 </script>
 
 <style>
+  /* Kleiner zitronengelber Knopf unten links; rechts bleibt Platz für das Netlify-Abzeichen (rund 180 px) */
   .fest {
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    left: 12px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
     z-index: 60;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-    background: var(--papier-hell);
-    border-top: 1px solid var(--linie);
-    box-shadow: 0 -6px 18px rgba(34, 48, 44, 0.08);
+    max-width: calc(100vw - 204px);
   }
 
   .fest[hidden] {
     display: none;
   }
 
-  .fest__zeile {
-    margin: 0;
-    font-size: 14px;
-    line-height: 1.3;
-    flex: 1;
-  }
-
-  .fest__knopf {
-    flex: none;
-    min-height: 44px;
+  .fest__knopf,
+  .fest__knopf:hover,
+  .fest__knopf:focus-visible {
+    max-width: 100%;
+    min-height: 48px;
     padding-inline: 18px;
+    font-size: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background: var(--zitrone);
+    border-color: var(--zitrone);
+    color: var(--tinte);
+    box-shadow: 0 10px 28px -10px rgba(20, 32, 28, 0.6);
   }
 
   @media (min-width: 761px) {

@@ -1,0 +1,54 @@
+---
+/**
+ * Partnerprogramm: gibt die Kennung eines Affiliates an das Bestellformular von Digistore24 weiter.
+ * Entschieden am 09.12.2026 (Christine: „eigener Code“ statt des Promocode-Skripts von Digistore24).
+ *
+ * Kommt jemand über den Link eines Affiliates (…?aff=ID, dazu optional &cam=KAMPAGNE), hängt das Skript beide Angaben an
+ * - alle Links zum Bestellformular von Digistore24 (checkout-ds24.com, digistore24.com) und
+ * - alle internen Links der Website,
+ * damit die Kennung auch dann beim Bestellformular ankommt, wenn vorher noch andere Seiten gelesen werden.
+ * Das Bestellformular liest `aff` und `cam` aus seiner Adresse (so beschrieben unter „Promocode für Verkaufsseite“ in Digistore24).
+ *
+ * Kein externes Skript, keine Cookies, nichts im Browser gespeichert. Ohne gültiges `aff` in der Adresse passiert nichts.
+ * Grenze: Wer die Seite später ohne den Link wieder aufruft, hat die Kennung nicht mehr; die Zuordnung liegt dann bei Digistore24.
+ * Digistore24 meldet in den Produkteinstellungen weiter „Promocode nicht erkannt“, weil es nur sein eigenes Skript erkennt.
+ * Beschrieben in der Datenschutzerklärung, Abschnitt „Bestellungen über Digistore24“ (ENTWURF, fachlich zu prüfen).
+ */
+---
+
+<script is:inline>
+  (function () {
+    var adresse = new URLSearchParams(window.location.search);
+    var muster = /^[A-Za-z0-9_.-]{1,64}$/;
+    var aff = adresse.get('aff');
+    var cam = adresse.get('cam');
+    if (!aff || !muster.test(aff)) return;
+    if (cam && !muster.test(cam)) cam = null;
+    var bestellformular = /(^|\.)(checkout-ds24|digistore24)\.com$/;
+
+    function ergaenze(link) {
+      var href = link.getAttribute('href');
+      if (!href || href.charAt(0) === '#' || /^(mailto|tel|javascript):/i.test(href)) return;
+      var ziel;
+      try {
+        ziel = new URL(href, window.location.href);
+      } catch (e) {
+        return;
+      }
+      var intern = ziel.origin === window.location.origin && ziel.pathname.indexOf('/downloads/') !== 0 && !/\.[a-z0-9]{2,4}$/i.test(ziel.pathname);
+      if (!intern && !bestellformular.test(ziel.hostname)) return;
+      if (ziel.searchParams.has('aff')) return;
+      ziel.searchParams.set('aff', aff);
+      if (cam) ziel.searchParams.set('cam', cam);
+      link.setAttribute('href', ziel.href);
+    }
+
+    function alle() {
+      var links = document.querySelectorAll('a[href]');
+      for (var i = 0; i < links.length; i++) ergaenze(links[i]);
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', alle);
+    else alle();
+  })();
+</script>

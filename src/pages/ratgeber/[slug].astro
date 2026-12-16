@@ -11,10 +11,11 @@ import JournalKarte from '../../components/JournalKarte.astro';
 import FormateVergleich from '../../components/FormateVergleich.astro';
 import VorlageKarte from '../../components/VorlageKarte.astro';
 import { site, seiten } from '../../config/site';
-import { artikelModule, artikel, artikelPfad, themen, aufmacher, seitentitelVon, weiterlesenFuer, journalLinkAus } from '../../config/ratgeber';
+import NewsletterKurz from '../../components/NewsletterKurz.astro';
+import { artikelModule, artikel, artikelPfad, themen, themaPfad, aufmacher, seitentitelVon, weiterlesenFuer, journalLinkAus } from '../../config/ratgeber';
 import { artikelDaten } from '../../config/strukturierteDaten';
 // Aquarell-Porträt nach Christines Foto (von Christine erstellt und freigegeben, 16.11.2026)
-import portraet from '../../assets/portraet-christine-aquarell.jpg';
+import portraet from '../../assets/portraet-christine-4x5.jpg';
 
 export function getStaticPaths() {
   return artikelModule.map(({ slug }) => ({ params: { slug } }));
@@ -46,7 +47,7 @@ const sprungziele = [
   description={a.beschreibung}
   ogTyp="article"
   dunklerSchluss
-  daten={artikelDaten({ titel: a.titel, beschreibung: a.beschreibung, pfad, veroeffentlicht: a.veroeffentlicht, aktualisiert: a.aktualisiert, faq: a.faq, bild: bild?.bild.src })}
+  daten={artikelDaten({ titel: a.titel, beschreibung: a.beschreibung, pfad, veroeffentlicht: a.veroeffentlicht, aktualisiert: a.aktualisiert, faq: a.faq, bild: bild?.bild.src, thema: { name: thema.label, pfad: themaPfad(thema.id) } })}
 >
   <article class="artikel magazin">
     <header class="akopf">
@@ -55,7 +56,7 @@ const sprungziele = [
           <nav class="krumen" aria-label="Brotkrumen">
             <a href={seiten.ratgeber}>Ratgeber</a>
             <span aria-hidden="true">/</span>
-            <span>{thema.label}</span>
+            <a href={themaPfad(thema.id)}>{thema.label}</a>
           </nav>
           <h1 class="m-titel akopf__titel">{a.titel}</h1>
           <p class="akopf__beschreibung m-gedaempft">{a.beschreibung}</p>
@@ -126,7 +127,7 @@ const sprungziele = [
 
         <div class="autorin">
           <div class="autorin__foto">
-            <Image src={portraet} alt="Christine Achmus als Aquarell-Porträt vor einer mediterranen Terrasse" widths={[200, 340]} sizes="170px" />
+            <Image src={portraet} alt="Porträt von Christine Achmus" widths={[200, 340]} sizes="170px" />
           </div>
           <div>
             <p class="label">Über die Autorin</p>
@@ -137,6 +138,11 @@ const sprungziele = [
             </p>
             <a class="textlink" href={seiten.ueberMich} rel="author">Mehr über mich und meine Artikel</a>
           </div>
+        </div>
+
+        {/* Newsletter-Einstieg nach dem Lesen (Christine, 14.12.2026) */}
+        <div class="artikel__newsletter">
+          <NewsletterKurz kennung="artikel" />
         </div>
 
         {
@@ -187,6 +193,7 @@ const sprungziele = [
             </ul>
           )
         }
+        <a class="aende__alle" href={themaPfad(thema.id)}>Alle Artikel zu „{thema.label}“ <span aria-hidden="true">→</span></a>
         <a class="aende__alle" href={seiten.ratgeber}>Alle Artikel im Ratgeber <span aria-hidden="true">→</span></a>
       </div>
     </nav>
@@ -320,6 +327,7 @@ const sprungziele = [
       position: sticky;
       top: 104px;
       align-self: start;
+      border-radius: var(--rundung);
     }
   }
 
@@ -605,6 +613,10 @@ const sprungziele = [
     color: var(--tinte);
   }
 
+  .artikel__newsletter {
+    margin-top: 40px;
+  }
+
   .autorin {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -685,6 +697,40 @@ const sprungziele = [
 </style>
 
 <script>
+  /*
+   * Herkunft bis zum Journal-Formular durchreichen (Notion Nr. 107, Christine, 15.12.2026).
+   * Kommt jemand über einen Pin oder einen anderen Link mit Kampagnenangabe auf den Artikel, tragen die Links zum Journal
+   * diese Herkunft weiter, damit sie im Brevo-Feld QUELLE steht, etwa „pinterest/neujahrsvorsaetze/ratgeber“.
+   * Pins aus dem Ratgeber-Feed verlinken den Artikel ohne Kampagnenangabe; dann zählt die verweisende Seite, wenn sie zu Pinterest gehört.
+   * Es wird nichts gespeichert: Die Angabe gilt nur für die Links dieser Seite.
+   */
+  (() => {
+    const hier = new URLSearchParams(window.location.search);
+    let quelle = (hier.get('utm_source') ?? '').trim();
+    let medium = (hier.get('utm_medium') ?? '').trim();
+    if (!quelle) {
+      try {
+        if (/(^|\.)pinterest\.[a-z.]+$|^pin\.it$/.test(new URL(document.referrer).hostname)) {
+          quelle = 'pinterest';
+          medium = 'social';
+        }
+      } catch {
+        /* keine oder ungültige verweisende Seite */
+      }
+    }
+    if (!quelle) return;
+    document.querySelectorAll<HTMLAnchorElement>('a[href*="/journal/"]').forEach((link) => {
+      const ziel = new URL(link.href, window.location.href);
+      if (ziel.origin !== window.location.origin || ziel.pathname !== '/journal/') return;
+      const kampagne = ziel.searchParams.get('utm_campaign') ?? hier.get('utm_campaign') ?? '';
+      ziel.searchParams.set('utm_source', quelle);
+      ziel.searchParams.set('utm_medium', medium || 'website');
+      if (kampagne) ziel.searchParams.set('utm_campaign', kampagne);
+      ziel.searchParams.set('utm_content', 'ratgeber');
+      link.href = ziel.pathname + ziel.search + ziel.hash;
+    });
+  })();
+
   // Inhaltsverzeichnis in der Randspalte: Der Abschnitt, in dem gerade gelesen wird, trägt aria-current.
   const links = [...document.querySelectorAll<HTMLAnchorElement>('.inhalt a[data-ziel]')];
   const ziele = links.map((l) => document.getElementById(l.dataset.ziel ?? ''));

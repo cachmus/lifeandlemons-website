@@ -1,432 +1,377 @@
 ---
 /**
- * Startseite. Wortlaut: Positionierungspapier V4 (30.10.2026), Teil C § 17, mit den Entscheidungen in
- * claude/Website_V2_Umbau.md (Projekt in claude.ai). Texte nicht stillschweigend ändern.
- * Reihenfolge der Abschnitte folgt den Stufen Wiedererkennen, Verstehen, Methode, Vertrauen, Entscheidung.
- * Preise und Fristen kommen aus src/config/angebote.ts.
+ * Startseite nach dem Prototyp „Klarheit“ (https://claude.ai/artifact/1hoMmCECUYc9mNnqMYAH25),
+ * freigegeben von Christine am 14.12.2026 (Festlegungen „Hauptprodukt der Startseite“ und „Gestaltung der Website“).
+ * Texte der acht Gedanken: Projektdokument claude/Antworten_Gedanken_Startseite.md (freigegeben 14.12.2026).
+ * Texte nicht stillschweigend ändern. Preise, Kaufknöpfe und Demo kommen aus src/config/angebote.ts.
+ * Aufbau rückwärts vom Kaufklick: Ergebnis, Wiedererkennen (Gedanken), Ergebnis im Detail, Methode, Entstehung,
+ * Ratgeber, Fragen, Blick in App und Workbook, Kaufbereich.
  */
-import { Picture, Image } from 'astro:assets';
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import AngebotButton from '../components/AngebotButton.astro';
-import Preis from '../components/Preis.astro';
-import Treppe from '../components/Treppe.astro';
-import ModulKarte from '../components/ModulKarte.astro';
-import Polaroid from '../components/Polaroid.astro';
-import Interessentenliste from '../components/Interessentenliste.astro';
-import WartelisteKurz from '../components/WartelisteKurz.astro';
-import AngebotsVergleich from '../components/AngebotsVergleich.astro';
-import Stimmen from '../components/Stimmen.astro';
-import ZahlBeleg from '../components/ZahlBeleg.astro';
 import BlickInsSpiel from '../components/BlickInsSpiel.astro';
+import BlickInsBuch from '../components/BlickInsBuch.astro';
+import NewsletterKurz from '../components/NewsletterKurz.astro';
+import FesterKnopf from '../components/FesterKnopf.astro';
 import { journalDaten, tryALifeDaten, kursbuchDaten, faqDaten } from '../config/strukturierteDaten';
-import { site, seiten, tryALifeAnkuendigung } from '../config/site';
-import { angebotNachId, aktuellerPreis, bestellHinweis, formatEuro } from '../config/angebote';
+import { seiten } from '../config/site';
+import { angebotNachId, aktuellerPreis, formatEuro, preisHinweis } from '../config/angebote';
+import { artikel, artikelPfad, themen, aufmacher } from '../config/ratgeber';
 import portraet from '../assets/portraet-christine-mauer.jpg';
-import workbookTitel from '../assets/workbook-titel.jpg';
-import zweitesFoto from '../assets/portraet-christine-4x5.jpg';
 import journalCover from '../assets/journal-cover.jpg';
-import talBild from '../assets/try-a-life-tal.jpg';
-import wortmarke from '../assets/try-a-life-wortmarke.png';
-// Aquarellbilder aus Try a Life (Rechte bei Christine): die drei Welten und das Tal mit dem Weg
-import weltHochland from '../assets/leben/hochland.jpg';
-import weltUfer from '../assets/leben/ufer.jpg';
-import weltSchwebeinseln from '../assets/leben/schwebeinseln.jpg';
-import wegTal from '../assets/leben/weg-tal.jpg';
+import workbookTitel from '../assets/workbook-titel.jpg';
+import app1 from '../assets/blick-ins-spiel/01-tal.jpg';
+import app2 from '../assets/blick-ins-spiel/02-lebensrad.jpg';
+import app3 from '../assets/blick-ins-spiel/05-gondeln.jpg';
+import buch1 from '../assets/blick-ins-buch/01-bevor-du-anfaengst.jpg';
+import buch2 from '../assets/blick-ins-buch/04-drei-entwuerfe.jpg';
+import buch3 from '../assets/blick-ins-buch/05-werte.jpg';
 
-const kursbuch = angebotNachId('kursbuch');
-// Seit 18.11.2026 kaufbar: Kaufknopf statt Warteliste
-const tryKaufbar = angebotNachId('try-a-life').status === 'verfuegbar';
-const kursbuchPreis = aktuellerPreis(kursbuch);
-const kursbuchHinweis = bestellHinweis(kursbuch);
+const app = angebotNachId('try-a-life');
+const workbook = angebotNachId('kursbuch');
+const appPreis = aktuellerPreis(app);
+const workbookPreis = aktuellerPreis(workbook);
+const abPreis = Math.min(appPreis?.betrag ?? Infinity, workbookPreis?.betrag ?? Infinity);
 
-/**
- * Häufige Fragen auf der Startseite (Audit heycatch, D1.4 und D5.5, 19.11.2026). Antworten aus bestätigten Angaben:
- * Über mich, „Wie ich arbeite“ (Kasten „Was meine Arbeit nicht ist“), angebote.ts und den Fragen auf der Seite Modul 1.
- * Entwurf, Freigabe durch Christine offen. Dieselben Fragen gehen als FAQPage in die strukturierten Daten.
- * OFFEN: „Was passiert nach den 12 Monaten Zugang?“ erst aufnehmen, wenn Christine die Antwort festgelegt hat.
- */
-const haeufigeFragen = [
+/** Acht Gedanken der Zielgruppe mit Antwort (Spiegeln, Normalisieren, Einordnen), Frage, Brücke und Grundlage */
+const gedanken: { text: string; fs: string; ml: string; antwort: string; frage: string; bruecke: string; basis: string; ratgeber?: string }[] = [
   {
-    frage: 'Welche Ausbildung hast du?',
-    antwort:
-      'Ich habe Bildungswissenschaften mit Schwerpunkt Pädagogische Psychologie studiert und im Projektmanagement viele Veränderungsprozesse begleitet. Meine Methode habe ich zuerst an mir selbst erprobt. Auf welcher Forschung sie beruht, lege ich auf der Seite „Wie ich arbeite“ offen.',
+    "text": "Eigentlich habe ich alles. Warum bin ich trotzdem nicht glücklich?",
+    "fs": "clamp(26px, 3.4vw, 50px)",
+    "ml": "0",
+    "antwort": "Obwohl du vieles aufgebaut hast, bleibt das Gefühl, dass etwas fehlt. Das ist keine Undankbarkeit. Viele Menschen erleben das, wenn ihr Leben vor allem nach den Erwartungen anderer gewachsen ist. Dein Gefühl könnte ein Hinweis darauf sein, dass etwas zu kurz kommt, das dir selbst wichtig ist.",
+    "frage": "In welchen Momenten der letzten Wochen hast du dich lebendig gefühlt? Was hast du da gerade getan?",
+    "bruecke": "In Try a Life gehst du solchen Momenten nach. So findest du heraus, was dir im Alltag fehlt.",
+    "basis": "Zufriedenheit hängt stark davon ab, ob der Alltag unsere Grundbedürfnisse erfüllt, etwa nach Selbstbestimmung. Äußere Erfolge tragen dazu weniger bei, als wir erwarten. (Selbstbestimmungstheorie nach Deci und Ryan sowie Kasser und Ryan)",
+    "ratgeber": "lebensrad"
   },
   {
-    frage: 'Ist das eine Therapie, und wo ist die Grenze?',
-    antwort:
-      'Nein. Ich schaue mit dir darauf, wie deine inneren Muster heute wirken. Ihre Entstehung arbeiten wir nicht auf. Mein Angebot ersetzt keine Psychotherapie und keine medizinische Behandlung. Wenn du dich seit Wochen niedergeschlagen oder hoffnungslos fühlst, wende dich bitte an deine Hausärztin oder deinen Hausarzt oder an eine Psychotherapeutin oder einen Psychotherapeuten. In akuten Krisen erreichst du die Telefonseelsorge rund um die Uhr unter 0800 111 0 111.',
+    "text": "Ich weiß nicht, was ich wirklich will.",
+    "fs": "clamp(22px, 2.6vw, 38px)",
+    "ml": "clamp(0px, 8vw, 120px)",
+    "antwort": "Du spürst, dass sich etwas ändern soll, auch wenn du noch nicht weißt, was das sein könnte. In diesem Zwischenzustand befinden sich viele Menschen, bevor sie einen neuen Weg einschlagen. Die wenigsten finden ihre Richtung allein durch Nachdenken. Klarheit entsteht meist erst, wenn du Möglichkeiten nebeneinanderlegst und eine davon ausprobierst.",
+    "frage": "Wenn du ein Jahr lang ein ganz anderes Leben führen dürftest, ohne Risiko, welches würdest du ausprobieren?",
+    "bruecke": "In Try a Life entwirfst du dafür drei völlig unterschiedliche Leben und vergleichst sie miteinander.",
+    "basis": "Menschen sagen erstaunlich schlecht voraus, was sie später glücklich macht. Klarheit entsteht eher durch Ausprobieren als durch langes Nachdenken. (Wilson und Gilbert sowie Ibarra in „Working Identity“)",
+    "ratgeber": "wer-will-ich-sein"
   },
   {
-    frage: 'Wie unterscheidet sich das von einem Journal?',
-    antwort:
-      'Mit dem kostenlosen Journal schließt du in rund 90 Minuten dein Jahr ab, beschreibst, wer du in 12 Monaten sein willst, und planst einen ersten Schritt. Try a Life und das Workbook sind das komplette Programm: Über vier bis sechs Wochen entwirfst du drei mögliche Leben, probierst einen Entwurf im Alltag aus und prüfst deine Richtung in einer Probezeit.',
+    "text": "Ich stecke fest.",
+    "fs": "clamp(30px, 4.2vw, 62px)",
+    "ml": "0",
+    "antwort": "Du willst etwas verändern, doch jeder Schritt, der dir einfällt, wirkt zu groß. So entsteht das Gefühl, festzustecken. Der Weg heraus beginnt meist mit einem Schritt, der so klein ist, dass du ihn sicher schaffst. Kleine Fortschritte heben nachweislich die Stimmung und machen den nächsten Schritt leichter.",
+    "frage": "Welchen Schritt könntest du noch in dieser Woche gehen, wenn er nur fünf Minuten dauern dürfte?",
+    "bruecke": "In der ersten Woche von Try a Life legst du so einen Schritt fest und gehst ihn.",
+    "basis": "Kleine Fortschritte heben Stimmung und Motivation spürbar. Menschen, die festlegen, wann und wo sie handeln, setzen Vorhaben deutlich häufiger um. (Amabile und Kramer sowie Gollwitzer und Sheeran)"
   },
   {
-    frage: 'App oder Workbook: Was passt zu mir?',
-    antwort:
-      'Beide führen dich durch dieselbe Methode. Try a Life passt, wenn du gern digital arbeitest und dir Führung Schritt für Schritt mit sichtbarem Fortschritt wünschst. Nach dem Programm begleitet dich die App bei deinen Meilensteinen. Das Workbook passt, wenn du lieber selbstständig mit Stift oder Tablet arbeitest und dir feste Zeiten selbst einrichten kannst. In der App ist das Workbook als PDF dabei.',
+    "text": "Was, wenn ich es bereue?",
+    "fs": "clamp(22px, 2.8vw, 40px)",
+    "ml": "clamp(0px, 4vw, 60px)",
+    "antwort": "Dir ist wichtig, keine falsche Entscheidung zu treffen. Das spricht für dich, denn du nimmst dein Leben ernst. Die Angst vor Reue schaut allerdings meist nur auf das, was schiefgehen könnte. Auf lange Sicht bereuen Menschen aber eher das, was sie nie versucht haben.",
+    "frage": "Wie sieht dein Leben in fünf Jahren aus, wenn alles so bleibt, wie es heute ist?",
+    "bruecke": "In Try a Life stellst du dieses Bild dem Leben gegenüber, das du dir wünschst. Außerdem rechnest du aus, was dich weiteres Abwarten kostet.",
+    "basis": "Menschen, die ihr Wunschbild bewusst der heutigen Wirklichkeit gegenüberstellen, setzen Ziele häufiger um als Menschen, die nur vom Ziel träumen. Am längsten hält das Bedauern an, wenn Menschen nicht so geworden sind, wie sie gern wären. Versäumte Pflichten verarbeiten sie meist schneller. (Oettingen zum mentalen Kontrastieren, Gilovich und Medvec sowie Davidai und Gilovich 2018)"
   },
   {
-    frage: 'Kann ich Try a Life vorher ausprobieren?',
-    antwort: 'Ja. Die Demo spielst du kostenlos und ohne Anmeldung in deinem Browser.',
+    "text": "Alle anderen sind schon weiter.",
+    "fs": "clamp(20px, 2.3vw, 34px)",
+    "ml": "clamp(0px, 10vw, 160px)",
+    "antwort": "Wenn andere Karriere machen, Häuser kaufen, Familien gründen und auch noch alles in den sozialen Medien zur Schau stellen, wirkt dein eigener Weg daneben schnell wie ein Rückstand. Von den Erfolgen anderer siehst du jedoch meist nur das Ergebnis, die Highlights, und selten die Hürden, Umwege oder Zweifel. Solche Vergleiche drücken nachweislich auf Stimmung und Selbstbild. Hilfreicher ist ein Maßstab, der zu dir gehört.",
+    "frage": "Woran würdest du merken, dass du auf deinem eigenen Weg vorankommst, ganz unabhängig von anderen?",
+    "bruecke": "In Try a Life leitest du deine eigenen Werte aus deinen Entwürfen ab. Sie werden zu deinem Maßstab.",
+    "basis": "Vergleiche mit Menschen, die scheinbar weiter sind, drücken nachweislich auf Stimmung und Selbstbild, besonders in sozialen Medien. (Metaanalyse in Media Psychology 2023)"
   },
   {
-    frage: 'Wie viel Zeit brauche ich?',
-    antwort: 'Rund zehn Stunden, verteilt über vier bis sechs Wochen. Dazwischen gehst du kleine Schritte in deinem Alltag.',
+    "text": "Ist es für einen Neuanfang nicht schon zu spät?",
+    "fs": "clamp(24px, 3vw, 44px)",
+    "ml": "0",
+    "antwort": "Du hast schon viel Zeit und Mühe in deinen bisherigen Weg gesteckt. Vielleicht macht dir der Gedanke an einen Neuanfang deshalb Sorgen. Dabei unterschätzen Menschen jeden Alters, wie sehr sie sich in den kommenden Jahren noch verändern werden und verändern können. Alles, was du bisher gelernt und erlebt hast, nimmst du in jede neue Richtung mit.",
+    "frage": "Was weißt du heute über dich, das du vor zehn Jahren noch nicht wusstest?",
+    "bruecke": "In Try a Life spielst du deshalb auch durch, was du aufbauen würdest, wenn dein bisheriger Weg wegfiele. Dieser Entwurf heißt „Umsteigen“.",
+    "basis": "Langzeitstudien zeigen, dass sich die Persönlichkeit auch im mittleren und höheren Erwachsenenalter weiterentwickelt. Menschen, die sich gezielt verändern wollen und ihr Verhalten im Alltag danach ausrichten, kommen ihrem Ziel in kleinen, messbaren Schritten näher. (Quoidbach, Gilbert und Wilson 2013, Roberts, Walton und Viechtbauer 2006 sowie Hudson und Kollegen 2019)"
   },
   {
-    frage: 'Muss ich schon wissen, was ich will?',
-    antwort: 'Nein. Genau dafür entwirfst du drei völlig unterschiedliche Leben. Was du willst, zeigt sich beim Vergleichen und Ausprobieren.',
+    "text": "Ich kann nicht einfach alles hinschmeißen.",
+    "fs": "clamp(22px, 2.6vw, 38px)",
+    "ml": "clamp(0px, 6vw, 90px)",
+    "antwort": "Du trägst Verantwortung, für dich und vielleicht auch für andere. Diese Verantwortung gehört zu deinem Leben und damit in jeden Plan für deine Zukunft. Veränderung muss deshalb nicht mit einem großen Bruch beginnen. Viele neue Wege lassen sich zuerst in kleinen Experimenten neben dem bisherigen Leben testen.",
+    "frage": "Welchen Teil deines Wunsches könntest du ausprobieren, ohne etwas aufzugeben?",
+    "bruecke": "Einer deiner drei Entwürfe in Try a Life heißt deshalb „Weitergehen“. Darin bleibst du auf deinem jetzigen Weg und gestaltest ihn bewusster, nach deinen Werten und Bedürfnissen.",
+    "basis": "Wir halten am Bestehenden fest, weil mögliche Verluste schwerer wiegen als mögliche Gewinne. In einer großen Studie scheiterten Selbstständige, die ihr Vorhaben zunächst neben ihrem Job begonnen hatten, um ein Drittel seltener als jene, die direkt gekündigt hatten. (Samuelson und Zeckhauser, Ibarra sowie Raffiee und Feng 2014)"
   },
+  {
+    "text": "Ich falle immer wieder in alte Muster zurück.",
+    "fs": "clamp(20px, 2.4vw, 36px)",
+    "ml": "0",
+    "antwort": "Obwohl du dir etwas fest vornimmst, landest du immer wieder dort, wo du angefangen hast. Mit fehlendem Willen hat das meist wenig zu tun, denn ein großer Teil unseres Alltags läuft automatisch ab. Bestimmte Uhrzeiten, Orte, Menschen oder Stimmungen lösen alte Gewohnheiten aus, oft bevor wir bewusst entscheiden. Veränderung gelingt leichter, wenn du diese Auslöser kennst und deinen Alltag so einrichtest, dass das neue Verhalten einfacher wird.",
+    "frage": "Welche äußeren Umstände führen immer wieder dazu, dass deine Pläne und guten Vorsätze scheitern?",
+    "bruecke": "In Try a Life findest du heraus, welche Gedanken und Gewohnheiten dich immer wieder ausbremsen. Neue Gewohnheiten verknüpfst du mit festen Zeitpunkten in deinem Tag, damit sie nicht vom Willen abhängen.",
+    "basis": "Rund 43 Prozent unserer täglichen Handlungen laufen als Gewohnheit ab, ausgelöst durch den Kontext. Willenskraft allein trägt dabei wenig. (Wood, Quinn und Kashy 2002)",
+    "ratgeber": "neujahrsvorsaetze"
+  }
 ];
 
-/** Begriffe der Zielgruppe laut Sprachrecherche: Leben passt nicht mehr, Orientierung, zu spät, alte Muster (überarbeitet 16.11.2026) */
-const fragen = [
-  'Mein Leben funktioniert, aber es passt irgendwie nicht mehr zu mir.',
-  'Mir fehlt die Orientierung. Ich weiß, dass sich etwas ändern soll, aber nicht, was.',
-  'Ich frage mich, ob es für eine echte Veränderung nicht schon zu spät ist.',
-  'Ich nehme mir viel vor und falle doch immer wieder in alte Muster zurück.',
+/** Ergebnisse aus der Seite /try-a-life/ (freigegeben) */
+const ergebnisse = [
+  "Klarheit darüber, wohin dich dein nächster Lebensabschnitt führen soll und wie du anfängst",
+  "Einen ausgearbeiteten und erprobten Entwurf als Richtung für deine nähere Zukunft",
+  "Die Werte, nach denen du künftig handeln willst",
+  "Die Gedanken und Gewohnheiten, mit denen du dich bisher selbst ausgebremst hast",
+  "Drei Handlungen, die du getan und nicht nur geplant hast",
+  "Eine neue Gewohnheit, die du in der Probezeit eingeübt hast"
 ];
 
-const leben = [
-  { titel: 'Weitergehen', frage: 'Was ändert sich, wenn du deinen Weg mutiger gehst?', bild: weltHochland, alt: 'Aquarell eines Hauses am Hang im Hochland mit Gondel und Garten' },
-  { titel: 'Umsteigen', frage: 'Was baust du auf, wenn dein bisheriger Weg wegfällt?', bild: weltUfer, alt: 'Aquarell eines Hausboots an einem Steg am anderen Ufer eines Sees' },
-  { titel: 'Wagen', frage: 'Was tust du, wenn ein Scheitern dich nicht aus der Bahn werfen kann?', bild: weltSchwebeinseln, alt: 'Aquarell eines kleinen Hauses auf einer schwebenden Insel über den Wolken' },
+const schritte = [
+  {
+    "nr": "1",
+    "titel": "Verstehen, was dich bremst",
+    "text": "Du schaust auf dein heutiges Leben, auf das, worauf du wartest, und auf den Menschen, der du in fünf Jahren wärst, wenn sich nichts ändert. So erkennst du die Gedanken und Gewohnheiten, mit denen du dich selbst ausbremst. Außerdem rechnest du aus, was dich das Warten kostet."
+  },
+  {
+    "nr": "2",
+    "titel": "Drei mögliche Leben entwerfen",
+    "text": "Du findest heraus, welche Tätigkeiten dir Energie geben und welche dein Leben künftig stärker bestimmen sollen. Daraus entwirfst du drei sehr unterschiedliche Versionen deines Lebens in fünf Jahren. Durch mutige Entwürfe und ihren Vergleich werden Möglichkeiten sichtbar, die bisher zu unscharf waren. Dabei erkennst du die Werte, nach denen du künftig handeln willst."
+  },
+  {
+    "nr": "3",
+    "titel": "Ausprobieren, bevor du dich festlegst",
+    "text": "Den Entwurf, der dich am meisten anzieht, prüfst du im echten Leben, im Gespräch mit einem Menschen, der so ähnlich schon lebt, oder in einem Selbstversuch. Mit dem, was du dabei erfährst, schärfst du deinen Entwurf nach, bis er zu dir passt. In der Probezeit setzt du eine erste Aktion um und übst eine neue Gewohnheit ein. Damit aus dem Plan eine Handlung wird, legst du mit Wenn-dann-Plänen fest, wann und wo du handelst."
+  }
 ];
 
-const hilft = [
-  'Du wählst eine kleine Aufgabe, die du bisher aufgeschoben hast.',
-  'Ein Wenn-dann-Plan legt fest, wann und wo du sie erledigst.',
-  'Ein Mensch, dem du davon erzählst, macht daraus eine kleine Verabredung.',
-  'Du merkst: Ich habe getan, was ich mir vorgenommen habe. Der nächste Schritt darf größer werden.',
+/** Häufige Fragen; dieselben Fragen gehen als FAQPage in die strukturierten Daten */
+const fragen: { frage: string; antwort: string; ratgeber?: string }[] = [
+  {
+    "frage": "Muss ich schon wissen, was ich will?",
+    "antwort": "Nein, das musst du nicht. Dafür entwirfst du drei völlig unterschiedliche Leben. Was du willst, zeigt sich beim Vergleichen und Ausprobieren."
+  },
+  {
+    "frage": "Wie viel Zeit brauche ich?",
+    "antwort": "Das bestimmst du selbst. Rechne mit mindestens 10 Stunden. In der Praxis wird es oft mehr, vor allem wenn du noch wenig Übung darin hast, über dich nachzudenken und deine Gedanken aufzuschreiben. Du kannst die Einheiten auf vier Wochen verteilen oder dir in Ruhe mehr Zeit lassen."
+  },
+  {
+    "frage": "App oder Workbook: Was passt zu mir?",
+    "antwort": "Beide gehören zu Try a Life und führen dich durch dieselbe Methode. In der App bewegst du dich durch eine mediterrane Aquarell-Welt, die dich Schritt für Schritt führt und deinen Fortschritt zeigt. Nach dem Programm begleitet sie dich bei deinen Meilensteinen. Deine Ergebnisse werden dabei ansprechend und übersichtlich festgehalten, zum Beispiel in Form von Briefen oder deiner eigenen Zukunfts-Collage. Das Workbook arbeitest du selbstständig durch, am Desktop, am Tablet oder ausgedruckt mit dem Stift. Die Übungen sind so aufgebaut, dass du intuitiv damit zurechtkommen kannst und keine langen Texte schreiben musst. Wenn du die App kaufst, bekommst du das Workbook gratis als Download dazu.",
+    "ratgeber": "selbstcoaching-vergleich"
+  },
+  {
+    "frage": "Kann ich Try a Life vorher ausprobieren?",
+    "antwort": "Ja, das kannst du. Die Demo der App spielst du kostenlos und ohne Anmeldung in deinem Browser. Nach dem Kauf gilt das gesetzliche Widerrufsrecht von 14 Tagen nach den Bedingungen von Digistore24."
+  },
+  {
+    "frage": "Ersetzt Try a Life eine Psychotherapie?",
+    "antwort": "Nein, das kann und will Try a Life nicht. Try a Life zeigt dir, wie deine inneren Muster heute wirken, damit du im Alltag neue Wege erproben kannst. Woher diese Muster stammen, arbeitet Try a Life nicht auf. Wenn du dich seit Wochen niedergeschlagen oder hoffnungslos fühlst, wende dich bitte an deine Hausarztpraxis oder an eine psychotherapeutische Praxis. In akuten Krisen erreichst du die Telefonseelsorge rund um die Uhr unter 0800 111 0 111."
+  }
 ];
+
+const appPunkte = [
+  "Die komplette Try-a-Life-Methode in einer anregenden, mediterranen Aquarell-Welt",
+  "Nach der Auswahl deiner Richtung hilft dir die App, regelmäßig deinen Status quo und deine Meilensteine zu tracken",
+  "Deine Einträge werden nur auf deinem eigenen Gerät gespeichert. Niemand außer dir kann sie lesen, auch ich nicht.",
+  "Das Workbook gibt es gratis als Download dazu"
+];
+const workbookPunkte = [
+  "204 Seiten Selbst-Coaching: Die komplette Try-a-Life-Methode als digitales Workbook",
+  "Am Desktop oder Tablet ausfüllen oder ausdrucken und mit dem Stift arbeiten",
+  "Später per Upgrade auf die App wechseln"
+];
+
+/** Drei Artikel aus dem Ratgeber (Christine, 14.12.2026); nach Neujahr gegen Lebensrad und Vergleich tauschen */
+const ratgeberAuswahl = [
+  { slug: 'jahresrueckblick-fragen', ausschnitt: '50% 40%' },
+  { slug: 'neujahrsvorsaetze', ausschnitt: '50% 55%' },
+  { slug: 'wer-will-ich-sein', ausschnitt: '50% 50%' },
+]
+  .map((w) => ({ ...w, a: artikel.find((x) => x.slug === w.slug) }))
+  .filter((w) => w.a);
+const themaLabel = (id: string) => themen.find((t) => t.id === id)?.label ?? '';
+const artikelTitel = (slug: string) => artikel.find((x) => x.slug === slug)?.kurztitel ?? '';
 ---
 
 <Base
   dunklerSchluss
   title="Life Coaching zum Selbstlernen: Sei, wer du werden willst"
   description="Life Coaching zum Selbstlernen von Christine Achmus: Mit App oder Workbook entwirfst du drei mögliche Leben und testest im Alltag, welcher Weg zu dir passt."
-  daten={[journalDaten(journalCover.src), tryALifeDaten(), kursbuchDaten(workbookTitel.src), faqDaten(haeufigeFragen)]}
+  daten={[journalDaten(journalCover.src), tryALifeDaten(), kursbuchDaten(workbookTitel.src), faqDaten(fragen)]}
 >
-  <!-- 1. Erster Bildschirm · Wiedererkennen -->
-  <section class="hero">
-    <div class="container hero__innen">
-      <div class="hero__text">
-        <!-- Ort entfernt, solange es kein begleitetes Programm gibt (Christine, 20.11.2026) -->
-        <p class="label">Mentoring für selbstbestimmte Lebensgestaltung · {site.inhaberin}</p>
-        <h1>Sei, wer du werden <span class="pivot">willst</span>.</h1>
-        <!-- Methode und Kategorie im ersten Satz (Audit heycatch, D1.1, 19.11.2026; Wortlaut Vorschlag, Freigabe durch Christine offen) -->
-        <p class="unterzeile">
-          Mit meinem Life-Coaching-Programm entwirfst du drei völlig unterschiedliche Leben und testest im Alltag, welcher Weg deiner
-          werden soll.
-        </p>
+  <!-- 1. Ergebnis zuerst -->
+  <section class="start">
+    <div class="container">
+      <p class="label">Wo du mit Try a Life hinkommst</p>
+      <h1 class="start__titel">Endlich verstehst du dich selbst besser, erkennst dein Potenzial und weißt, wie du echte Veränderung im Alltag <span class="pivot">anstößt.</span></h1>
+      <div class="start__unten">
+        <p class="start__text">Mit Try a Life bleibt es nicht bei guten Vorsätzen. Du nimmst dir dafür mindestens 10 Stunden Zeit, verteilt über vier Wochen oder in deinem eigenen Tempo. Du arbeitest in der App oder mit dem Workbook.</p>
         <div class="aktionen">
-          <a class="button" href="#wege">Finde deinen Einstieg <span class="button__pfeil" aria-hidden="true">→</span></a>
-          <a class="textlink" href="#ueber">Lerne mich kennen</a>
+          <a class="button" href="#einblick" data-oeffne="einblick-app">Blick in die App <span aria-hidden="true">↓</span></a>
+          <a class="button button--hell" href="#einblick" data-oeffne="einblick-buch">Blick ins Workbook <span aria-hidden="true">↓</span></a>
         </div>
-        <!-- Demo im ersten Bildschirm (Audit heycatch, D1.5 und D2.1) -->
-        {tryKaufbar && <p class="hero__demo"><AngebotButton id="try-a-life" ziel="demo" variante="text" text="Erst testen: Demo von Try a Life kostenlos spielen" /></p>}
-        <ZahlBeleg />
-        <a class="neu" href={seiten.journal}>
-          <span class="neu__label">Gratis</span>
-          <span class="neu__text">Journal für deinen Jahresrückblick: Wer will ich in 12 Monaten sein?</span>
-        </a>
-        <a class="neu" href={seiten.workbook}>
-          <span class="neu__label">Neu</span>
-          <span class="neu__text">
-            Try a Life · Das Workbook als PDF
-            {kursbuchPreis && <span class="neu__preis">{` · ${formatEuro(kursbuchPreis.betrag)}`}</span>}
-          </span>
-        </a>
-      </div>
-
-      <div class="hero__bild">
-        <Picture
-          src={portraet}
-          alt="Christine Achmus, Gründerin von Life&Lemons, lächelnd vor einer alten Backsteinwand"
-          formats={['avif', 'webp']}
-          fallbackFormat="jpg"
-          widths={[420, 640, 860, 1024]}
-          sizes="(max-width: 860px) 92vw, 46vw"
-          loading="eager"
-          fetchpriority="high"
-          quality={80}
-        />
       </div>
     </div>
   </section>
 
-  <!-- 1b. Welcher Weg passt zu dir? · Überblick über die Einstiege direkt nach dem ersten Bildschirm (Neugestaltung 16.11.2026) -->
-  <section class="abschnitt abschnitt--wege" aria-labelledby="wege-titel">
+  <!-- 2. Wiedererkennen: Gedanken, die nach und nach aufgedeckt werden -->
+  <section class="gedanken" id="gedanken" aria-labelledby="gedanken-titel">
     <div class="container">
-      <div class="kopfblock">
-        <p class="label">Dein Einstieg</p>
-        <h2 id="wege-titel" class="zeile">Welcher Weg passt zu <span class="pivot">dir</span>?</h2>
+      <h2 id="gedanken-titel" class="gedanken__titel">Und heute? Welcher Gedanke kommt dir <span class="pivot">bekannt</span> vor?</h2>
+      <p class="gedanken__hinweis" data-gedanken-hinweis>Tipp den Gedanken an, der zu dir passt.</p>
+      <div class="gedanken__feld">
+        <div class="gedanken__liste" role="group" aria-label="Gedanken zur Auswahl">
+          {
+            gedanken.map((g, i) => (
+              <button type="button" class="gedanke" data-gedanke={i} aria-pressed="false" aria-controls="gedanken-karte" style={`font-size: ${g.fs}; margin-left: ${g.ml}`}>
+                „{g.text}“
+              </button>
+            ))
+          }
+        </div>
+        <div class="gedanken__lupe" aria-hidden="true" data-lupe>
+          {gedanken.map((g) => <span class="gedanke gedanke--lupe" style={`font-size: ${g.fs}; margin-left: ${g.ml}`}>„{g.text}“</span>)}
+        </div>
       </div>
-      <AngebotsVergleich />
-    </div>
-  </section>
 
-  <!-- 2. Ausgangslage · Wiedererkennen -->
-  <section class="abschnitt" aria-labelledby="ausgangslage-titel">
-    <div class="container">
-      <div class="kopfblock">
-        <p class="label">01 · Ausgangslage</p>
-        <h2 id="ausgangslage-titel" class="zeile">Fragen, mit denen Menschen zu <span class="pivot">mir</span> kommen</h2>
-      </div>
-      <ul class="fragen">
+      <div class="karte" id="gedanken-karte" data-karte hidden aria-live="polite">
         {
-          fragen.map((frage) => (
-            <li data-erscheinen>
-              <blockquote>
-                <p>
-                  <span class="fragen__auf" aria-hidden="true">„</span>
-                  {frage}“
-                </p>
-              </blockquote>
+          gedanken.map((g, i) => (
+            <div class="karte__inhalt" data-antwort={i} hidden>
+              <div class="karte__kopf">
+                <p class="karte__klein">Dein Gedanke</p>
+                <p class="karte__gedanke">„{g.text}“</p>
+              </div>
+              <div class="karte__text">
+                <div class="karte__absender">
+                  <Image src={portraet} alt="" widths={[96]} sizes="48px" class="karte__bild" />
+                  <p><b>Christine</b><br /><span>antwortet dir</span></p>
+                </div>
+                <p class="karte__antwort">{g.antwort}</p>
+                <div class="karte__frage">
+                  <p class="label">Eine Frage für dich</p>
+                  <p class="karte__fragetext">{g.frage}</p>
+                </div>
+                <p class="karte__bruecke">{g.bruecke}</p>
+                <details class="karte__basis">
+                  <summary>Warum das so ist <span class="plus" aria-hidden="true">+</span></summary>
+                  <p>{g.basis}</p>
+                </details>
+                {g.ratgeber && (
+                  <p class="karte__ratgeber"><a class="textlink" href={artikelPfad(g.ratgeber)}>Im Ratgeber: {artikelTitel(g.ratgeber)} →</a></p>
+                )}
+                <div class="aktionen">
+                  <a class="button" href="#ergebnis">Was du am Ende in der Hand hast <span aria-hidden="true">↓</span></a>
+                  <button type="button" class="button button--hell" data-zurueck>Anderen Gedanken wählen</button>
+                </div>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Ergebnis im Detail -->
+  <section class="ergebnis" id="ergebnis" aria-labelledby="ergebnis-titel">
+    <div class="container ergebnis__innen">
+      <div class="ergebnis__kopf rv">
+        <h2 id="ergebnis-titel">Was du am Ende in der Hand <span class="pivot">hast</span></h2>
+        <p class="einleitung">Mit jeder Einheit wird dein Bild von deiner Zukunft schärfer. Noch während des Programms probierst du erste Schritte in deinem Alltag aus und erlebst so, wie sich deine neue Richtung anfühlt.</p>
+      </div>
+      <div>
+        <p class="label">Dein Ergebnis nach Try a Life</p>
+        <p class="ergebnis__versprechen">Du weißt klarer, was du für dein Leben willst. Und du hast eine Richtung gewählt, die du weiterverfolgen kannst.</p>
+        <ul class="ergebnis__liste">
+          {ergebnisse.map((e) => <li class="rv"><span aria-hidden="true">✓</span>{e}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Methode -->
+  <section class="methode" id="methode" aria-labelledby="methode-titel">
+    <div class="container">
+      <h2 id="methode-titel" class="rv">Die Try-a-Life-<span class="pivot">Methode</span></h2>
+      <p class="einleitung methode__einleitung rv">In drei Schritten kommst du dorthin. In der App führt dich ein Spiel durch jeden Schritt. Im Workbook arbeitest du mit Stift und Papier oder am Tablet.</p>
+      <ol class="methode__liste">
+        {
+          schritte.map((s, i) => (
+            <li class="schritt" style={`--oben: ${96 + i * 24}px`}>
+              <span class="schritt__nr" aria-hidden="true">{s.nr}<span>von 3</span></span>
+              <div>
+                <h3>{s.titel}</h3>
+                <p>{s.text}</p>
+              </div>
             </li>
           ))
         }
-      </ul>
+      </ol>
+      <div class="aktionen methode__aktionen">
+        <a class="button" href="#kaufen">Preise ansehen <span aria-hidden="true">↓</span></a>
+        <AngebotButton id="try-a-life" ziel="demo" />
+        <a class="textlink" href={seiten.tryALife}>Mehr zur Try-a-Life-Methode →</a>
+      </div>
     </div>
   </section>
 
-  <!-- 3. So entsteht dein Weg · Verstehen -->
-  <section class="abschnitt" id="weg" aria-labelledby="weg-titel">
-    <div class="container">
-      <div class="weg-kopf">
-      <div class="kopfblock">
-        <p class="label">02 · Dein Weg</p>
-        <h2 id="weg-titel" class="zeile">So entsteht dein <span class="pivot">Weg</span></h2>
-        <p class="einleitung text">
-          Zu mir kommen Menschen, deren Leben von außen gut aussieht und sich trotzdem nicht mehr passend anfühlt. Ihnen fehlt die
-          Orientierung: Welche Lebensziele sind wirklich meine, wohin soll es gehen, und ist es dafür nicht längst zu spät? Wenn du
-          dich darin wiedererkennst, findest du mithilfe meines Methodenwerks heraus, welche inneren Muster dich bislang gebremst
-          haben. Du entwirfst drei völlig unterschiedliche Leben und testest den Entwurf, der dich am meisten anzieht, im Alltag,
-          bevor du dich festlegst. Jeder Schritt, den du gehst, setzt den alten Mustern eine neue Erfahrung entgegen. So entsteht
-          eine Perspektive, die zu dir passt, und das Vertrauen, dass du dich auf dich verlassen kannst.
+  <!-- 5. Wie Try a Life entstanden ist -->
+  <section class="entstehung" id="christine" aria-labelledby="entstehung-titel">
+    <div class="container entstehung__innen">
+      <div class="entstehung__bild iris">
+        <Image src={portraet} alt="Christine Achmus, lächelnd vor einer alten Backsteinwand" widths={[480, 720, 960]} sizes="(min-width: 960px) 520px, 92vw" />
+      </div>
+      <div class="entstehung__text rv">
+        <h2 id="entstehung-titel">Wie Try a Life <span class="pivot">entstanden</span> ist</h2>
+        <p class="einleitung">Auf der Suche nach Konsumgütern wie Espressomaschinen oder Autos vergleichen wir wochenlang Angebote, lesen Testberichte und holen uns Erfahrungen von Bekannten ein. Bei den großen Entscheidungen unseres Lebens handeln wir dagegen oft erstaunlich improvisiert. Ich habe Try a Life entwickelt, damit du die Richtung deines Lebens mit mindestens derselben Sorgfalt wählen kannst, und damit du das Gefühl hast, ganz bewusst selbst zu entscheiden, was sich für dich richtig anfühlt. Die Methode habe ich zuerst an mir selbst ausprobiert. Sie stützt sich auf Forschung zu Zielen und Gewohnheiten. Dazu kommen mein Studium der Bildungswissenschaften mit Schwerpunkt Pädagogische Psychologie und meine Erfahrung aus vielen Veränderungsprozessen im Projektmanagement.</p>
+        <p class="entstehung__name"><span class="pivot">Ich bin Christine, Gründerin von Life&amp;Lemons.</span></p>
+        <p class="aktionen">
+          <a class="textlink" href={seiten.ueberMich}>Mehr über mich →</a>
+          <a class="textlink" href={seiten.wieIchArbeite}>Wie ich arbeite →</a>
         </p>
       </div>
-      <Image
-        class="weg-kopf__bild"
-        src={wegTal}
-        alt="Aquarell eines mediterranen Tals mit einem gewundenen Weg zwischen Olivenbäumen"
-        widths={[420, 640, 900]}
-        sizes="(min-width: 960px) 420px, 92vw"
-      />
-      </div>
-      <div class="bremse">
-        <div class="bremse__spalte" data-erscheinen>
-          <h3 class="bremse__titel">Was dich bisher bremst</h3>
-          <p>
-            Kennst du das von guten Vorsätzen zum Jahresanfang? Spätestens nach drei Wochen holt uns der Alltag zurück, und die
-            alten Gewohnheiten klopfen wieder an.
-          </p>
-          <p class="bremse__satz">„Du schaffst es ja sowieso nicht.“</p>
-          <p>
-            Wer sich oft etwas versprochen und es wieder gebrochen hat, nimmt die eigenen Vorhaben weniger ernst als eine
-            Verabredung mit der besten Freundin.
-          </p>
-        </div>
-        <div class="bremse__spalte bremse__spalte--hilft" data-erscheinen>
-          <h3 class="bremse__titel">Was dir hier hilft</h3>
-          <ol class="bremse__schritte">
-            {hilft.map((schritt) => <li>{schritt}</li>)}
-          </ol>
-        </div>
-      </div>
+    </div>
+    <div class="container entstehung__newsletter">
+      <NewsletterKurz kennung="start" />
     </div>
   </section>
 
-  <!-- 4. Drei mögliche Leben · Methode -->
-  <section class="abschnitt" aria-labelledby="leben-titel">
+  <!-- 6. Aus dem Ratgeber -->
+  <section class="ratgeber" id="ratgeber" aria-labelledby="ratgeber-titel">
     <div class="container">
-      <div class="kopfblock">
-        <p class="label">03 · Drei mögliche Leben</p>
-        <h2 id="leben-titel" class="zeile">Drei <span class="pivot">mögliche</span> Leben</h2>
-        <p class="einleitung text">Du entwirfst drei völlig unterschiedliche Versionen deines Zukunfts-Ichs. Jede beantwortet eine andere Frage.</p>
-      </div>
-      <ul class="leben">
+      <h2 id="ratgeber-titel" class="rv">Aus dem <span class="pivot">Ratgeber</span></h2>
+      <div class="ratgeber__karten">
         {
-          leben.map((l) => (
-            <li class="leben__karte" data-erscheinen>
-              <Image class="leben__bild" src={l.bild} alt={l.alt} widths={[360, 560]} sizes="(min-width: 960px) 360px, 92vw" />
-              <h3>{l.titel}</h3>
-              <p>{l.frage}</p>
-            </li>
+          ratgeberAuswahl.map(({ a, slug, ausschnitt }) => (
+            <a class="artikel" href={artikelPfad(slug)}>
+              {aufmacher[slug] && (
+                <Image src={aufmacher[slug].bild} alt={aufmacher[slug].alt} widths={[400, 640]} sizes="(min-width: 960px) 380px, 92vw" class="artikel__bild" style={`object-position: ${ausschnitt}`} />
+              )}
+              <span class="artikel__text">
+                <span class="artikel__thema">{themaLabel(a!.thema)}</span>
+                <span class="artikel__titel">{a!.kurztitel}</span>
+                <span class="artikel__beschreibung">{a!.beschreibung}</span>
+                <span class="artikel__zeit">{a!.lesezeit} Minuten Lesezeit <span aria-hidden="true">→</span></span>
+              </span>
+            </a>
           ))
         }
-      </ul>
-      <p class="leben__danach text">
-        Danach fragst du dich, welchen dieser Menschen du in fünf Jahren am liebsten kennenlernen würdest. Diesen Entwurf testest du
-        im Alltag. Dein Weg darf am Ende Teile aus allen drei Entwürfen enthalten.
-      </p>
+      </div>
+      <p class="ratgeber__alle"><a class="textlink" href={seiten.ratgeber}>Alle Artikel im Ratgeber →</a></p>
     </div>
   </section>
 
-  <!-- 5. Ein Programm, zwei Module · Methode -->
-  <section class="abschnitt" id="programme" aria-labelledby="programme-titel">
-    <div class="container">
-      <div class="kopfblock">
-        <p class="label">04 · Die Methode</p>
-        <h2 id="programme-titel" class="zeile">Erst entwerfen, dann <span class="pivot">verwirklichen</span></h2>
-        <p class="einleitung text">Meine Methode führt dich in sieben Phasen von deinem heutigen Leben zu deinem eigenen Weg.</p>
-      </div>
-
-      <Treppe />
-
-      <p class="programme__hinweis text">
-        Try a Life führt dich durch die Phasen 1 bis 6. Mit der Probezeit beginnt Phase 7, in der du deinen Weg im Alltag verankerst.{' '}
-        <a href={seiten.wieIchArbeite}>Mehr dazu, wie ich arbeite</a>
-      </p>
-
-      <div class="module">
-        <ModulKarte
-          label="Try a Life · App oder Workbook"
-          titel="Die Try-a-Life-"
-          pivot="Methode"
-          zeilen={[
-            {
-              label: 'Für dich, wenn',
-              text: 'du spürst, dass sich etwas verändern soll, aber noch nicht genau sagen kannst, was es ist und wie dein erster Schritt aussehen könnte.',
-            },
-            {
-              label: 'Am Ende',
-              text: 'weißt du, worauf du gewartet hast und welche Muster dich zurückhalten. Du hast drei mögliche Leben entworfen, deine Werte daraus abgeleitet, eine Richtung gewählt und sie in einer Probezeit im Alltag erprobt.',
-            },
-            {
-              label: 'So arbeitest du',
-              text: 'geführt in der App oder selbstständig mit dem Workbook als PDF. Die Methode hat neun Einheiten und braucht rund 10 Stunden, verteilt über bis zu 6 Wochen.',
-            },
-          ]}
-          link={{ href: seiten.tryALife, label: 'Mehr zur Try-a-Life-Methode' }}
-        />
-      </div>
-    </div>
-  </section>
-
-  <!-- 6. Wer dich begleitet · Vertrauen -->
-  <section class="abschnitt" id="ueber" aria-labelledby="ueber-titel">
-    <div class="container ueber">
-      <div class="ueber__text">
-        <div class="kopfblock">
-          <p class="label">05 · Über mich</p>
-          <h2 id="ueber-titel" class="zeile">Wer dich <span class="pivot">begleitet</span></h2>
-        </div>
-        <p class="einleitung" data-erscheinen>
-          Ich bin Christine Achmus, Gründerin von Life&amp;Lemons. Ich habe Bildungswissenschaften mit Schwerpunkt Pädagogische
-          Psychologie studiert und bringe aus dem Projektmanagement viel Erfahrung mit Veränderungsprozessen mit. Meine Methode habe
-          ich zuerst an mir selbst ausprobiert. Daraus ist Life&amp;Lemons entstanden.
-        </p>
-        <a class="textlink" href={seiten.ueberMich}>Mehr über mich <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="ueber__foto">
-        <Polaroid bild={zweitesFoto} alt="Christine Achmus vor einer terrakottafarbenen Wand" name="Christine" bildposition="50% 30%" />
-      </div>
-    </div>
-  </section>
-
-  <!-- Stimmen erscheinen erst, wenn in src/config/belege.ts echte Stimmen mit Einwilligung stehen (Audit heycatch, D3.2) -->
-  <Stimmen kennung="stimmen" />
-
-  <!-- 7. Welcher Weg weckt dein Interesse? · Entscheidung (mit Workbook) -->
-  <section class="abschnitt" id="kursbuch" aria-labelledby="einstieg-titel">
-    <div class="container">
-      <div class="kopfblock">
-        <p class="label">06 · Die Einstiege im Detail</p>
-        <h2 id="einstieg-titel" class="zeile">Welcher Weg weckt dein <span class="pivot">Interesse</span>?</h2>
-        <p class="einleitung text">
-          {tryKaufbar ? <>
-            Am leichtesten startest du kostenlos mit dem Journal für deinen Jahresrückblick. Wenn du direkt tiefer einsteigen willst,
-            sind Try a Life oder das Workbook dein Weg.
-          </> : <>
-            Am leichtesten startest du kostenlos: mit dem Journal für deinen Jahresrückblick oder auf der Warteliste für Try a Life. Wenn
-            du direkt tiefer einsteigen willst, ist das Workbook dein Weg.
-          </>}
-        </p>
-      </div>
-
-      <div class="einstieg">
-        <article class="einstieg__karte" data-erscheinen>
-          <a class="einstieg__bild einstieg__bild--journal" href={seiten.journal} tabindex="-1" aria-hidden="true">
-            <Image src={journalCover} alt="Titelseite des Journals „Wer will ich in 12 Monaten sein?“ mit einem Aquarell eines Tals" widths={[260, 400]} sizes="(min-width: 860px) 220px, 50vw" />
-          </a>
-          <div class="einstieg__text">
-            <p class="label">Kostenlos · sofort per E-Mail</p>
-            <h3>Wer will ich in 12 Monaten <span class="pivot">sein</span>?</h3>
-            <p>Das Jahr ist fast vorbei, und du weißt noch nicht, was du dir fürs nächste wirklich vornehmen willst? In rund 90 Minuten findest du es heraus und startest mit einem ersten kleinen Schritt.</p>
-            <a class="button" href={seiten.journal}>Journal kostenlos holen <span class="button__pfeil" aria-hidden="true">→</span></a>
-          </div>
-        </article>
-        <article class="einstieg__karte" data-erscheinen>
-          <a class="einstieg__bild" href={seiten.tryALife} tabindex="-1" aria-hidden="true">
-            <Image src={talBild} alt="Aquarell eines sonnigen Tals mit Wegweiser, Rucksack, offenem Buch, Brücke und Dorf, Titelbild von Try a Life" widths={[480, 720]} sizes="(min-width: 860px) 560px, 92vw" />
-          </a>
-          <div class="einstieg__text">
-            <p class="label">Neu · {tryALifeAnkuendigung.status}</p>
-            <h3><Image class="einstieg__wortmarke" src={wortmarke} alt="Try a Life" width={260} /></h3>
-            <p>Von außen läuft alles, und trotzdem fragst du dich, ob das schon alles war? Mit Try a Life findest du heraus, was du dir wirklich wünschst, und probierst neue Wege in deinem echten Leben aus. Danach begleitet sie dich über Monate bei deinen Meilensteinen. Ein komplettes Life-Coaching-Programm im alltagstauglichen Format eines Cozy Games.{!tryKaufbar && ' Trag dich ein, dann erfährst du zuerst, wenn es losgeht.'}</p>
-            {tryKaufbar ? <p class="einstieg__demo"><AngebotButton id="try-a-life" /> <AngebotButton id="try-a-life" ziel="demo" /></p> : <>
-              <WartelisteKurz liste={tryALifeAnkuendigung.brevoListe} kennung="start-try" />
-              <p class="einstieg__demo"><AngebotButton id="try-a-life" ziel="demo" /></p>
-            </>}
-          </div>
-        </article>
-      </div>
-
-      <!-- Echte Ansichten aus der App (Audit heycatch, D1.5) -->
-      <div class="einstieg__spiel">
-        <BlickInsSpiel kennung="start" ueberschriftEbene="h3" />
-      </div>
-
-      <div class="dunkel kursbuch__innen">
-        <div class="kursbuch__bild" data-erscheinen>
-          <Image
-            src={workbookTitel}
-            alt="Titelseite von Try a Life · Das Workbook mit der Frage „Wie willst du wirklich leben?“ und einem Aquarell eines Wegs durch Wiesen"
-            widths={[420, 640, 900]}
-            sizes="(max-width: 860px) 92vw, 40vw"
-            format="webp"
-            quality={80}
-          />
-        </div>
-        <div class="kursbuch__text">
-          <p class="label">Selbstständig mit dem Workbook</p>
-          <h3 class="kursbuch__titel">Try a Life · Das <span class="pivot">Workbook</span></h3>
-          <p>
-            Du arbeitest in deinem eigenen Tempo. Das Workbook hat 204 Seiten als PDF, mit viel Platz für deine Erkenntnisse und
-            Notizen. Du schreibst direkt am Tablet oder Rechner hinein oder druckst es aus. Es führt dich ganz intuitiv durch jede
-            Übung, ohne dass du lange Texte verfassen musst. Zwischen den neun
-            Einheiten gehst du erste Schritte im echten Leben, und zum Schluss probierst du deine neue Richtung 14 Tage lang im
-            Alltag aus.
-          </p>
-          <Preis id="kursbuch" />
-          {kursbuch.lieferhinweis && <p class="kursbuch__liefer">{kursbuch.lieferhinweis}</p>}
-          <div class="aktionen">
-            <AngebotButton id="kursbuch" variante="hell" />
-            <a class="textlink" href="/downloads/try-a-life-workbook-leseprobe.pdf" download>Leseprobe herunterladen</a>
-          </div>
-          {kursbuchHinweis && <p class="kursbuch__hinweis">{kursbuchHinweis}</p>}
-        </div>
-      </div>
-
-      {/* Begleitete Wege (Club, Einzel-Track, VIP-Track) ausgeblendet: seit 09.11.2026 vorerst nur Selbstlernversionen */}
-    </div>
-  </section>
-
-  <!-- 8. Häufige Fragen · Einwände (Audit heycatch, D1.4) -->
-  <section class="abschnitt" id="fragen" aria-labelledby="fragen-titel">
-    <div class="container zwei-spalten">
-      <div class="kopfblock">
-        <p class="label">07 · Häufige Fragen</p>
-        <h2 id="fragen-titel" class="zeile">Was du vielleicht noch <span class="pivot">wissen</span> möchtest</h2>
-      </div>
-      <div class="faq text">
+  <!-- 7. Häufige Fragen -->
+  <section class="fragen" aria-labelledby="fragen-titel">
+    <div class="container fragen__innen">
+      <h2 id="fragen-titel" class="rv">Bevor du dich <span class="pivot">entscheidest</span></h2>
+      <div class="fragen__liste">
         {
-          haeufigeFragen.map((f) => (
-            <details>
-              <summary>{f.frage}</summary>
+          fragen.map((f) => (
+            <details class="frage">
+              <summary>
+                <span class="frage__titel">{f.frage}</span>
+                <span class="plus" aria-hidden="true">+</span>
+              </summary>
               <p>{f.antwort}</p>
+              {f.ratgeber && <p class="frage__link"><a class="textlink" href={artikelPfad(f.ratgeber)}>Im Ratgeber: {artikelTitel(f.ratgeber)} →</a></p>}
             </details>
           ))
         }
@@ -434,528 +379,1078 @@ const hilft = [
     </div>
   </section>
 
-  <!-- 9. Newsletter · Danach (seit 21.11.2026 statt der Warteliste für Modul 2; Wortlaut Vorschlag zur Freigabe) -->
-  <Interessentenliste
-    label="08 · In Verbindung bleiben"
-    titel="Post von"
-    pivot="mir"
-    text="Im Newsletter bekommst du Impulse zu Orientierung und Lebenszielen. Abmelden kannst du dich jederzeit."
-    vorauswahl={['newsletter']}
-  />
+  <!-- 8. Blick in App und Workbook -->
+  <section class="einblick" id="einblick" aria-labelledby="einblick-titel">
+    <div class="container fragen__innen">
+      <h2 id="einblick-titel" class="rv">Ein Blick <span class="pivot">hinein</span></h2>
+      <p class="einleitung einblick__einleitung">Hier siehst du, wie die App und das Workbook von innen aussehen.</p>
+      <div class="fragen__liste">
+        <details class="frage einblick__bereich" id="einblick-app">
+          <summary>
+            <span class="einblick__summary">
+              <span class="einblick__vorschau einblick__vorschau--hoch" aria-hidden="true">
+                <Image src={app1} alt="" widths={[68]} sizes="34px" />
+                <Image src={app2} alt="" widths={[68]} sizes="34px" />
+                <Image src={app3} alt="" widths={[68]} sizes="34px" />
+              </span>
+              <span>
+                <span class="frage__titel">Blick in die App</span>
+                <span class="einblick__unter">Neun Bilder von den Stationen der App</span>
+              </span>
+            </span>
+            <span class="plus" aria-hidden="true">+</span>
+          </summary>
+          <div class="einblick__slider"><BlickInsSpiel kennung="start" eingebettet /></div>
+        </details>
+        <details class="frage einblick__bereich" id="einblick-buch">
+          <summary>
+            <span class="einblick__summary">
+              <span class="einblick__vorschau" aria-hidden="true">
+                <Image src={buch1} alt="" widths={[164]} sizes="82px" />
+                <Image src={buch2} alt="" widths={[164]} sizes="82px" />
+                <Image src={buch3} alt="" widths={[164]} sizes="82px" />
+              </span>
+              <span>
+                <span class="frage__titel">Blick ins Workbook</span>
+                <span class="einblick__unter">Acht Doppelseiten aus dem Workbook</span>
+              </span>
+            </span>
+            <span class="plus" aria-hidden="true">+</span>
+          </summary>
+          <div class="einblick__slider"><BlickInsBuch kennung="start-buch" eingebettet /></div>
+        </details>
+      </div>
+      <p class="einblick__demo">Die Demo der App spielst du kostenlos und ohne Anmeldung in deinem Browser. <AngebotButton id="try-a-life" ziel="demo" variante="text" text="Demo kostenlos spielen →" /></p>
+    </div>
+  </section>
+
+  <!-- 9. Kaufbereich -->
+  <section class="abschnitt--ende kauf" id="kaufen" aria-labelledby="kaufen-titel">
+    <div class="container">
+      <h2 id="kaufen-titel" class="kauf__titel rv">Fang heute <span class="pivot">an.</span></h2>
+      <div class="kauf__karten">
+        <article class="kauf__karte kauf__karte--hell" aria-labelledby="kauf-app">
+          <p class="kauf__marke">Meine Empfehlung</p>
+          <div>
+            <h3 id="kauf-app" class="kauf__name">{app.name}</h3>
+            <p class="kauf__unter">Schritt für Schritt geführt, in einer mediterranen Aquarell-Welt</p>
+          </div>
+          <ul class="kauf__punkte">
+            {appPunkte.map((p) => <li><span aria-hidden="true">✓</span>{p}</li>)}
+          </ul>
+          <div class="kauf__fuss">
+            {appPreis && <p class="kauf__preis">{formatEuro(appPreis.betrag)}</p>}
+            <p class="kauf__klein">{preisHinweis(app)} · 12 Monate Zugang · 14 Tage Widerrufsrecht</p>
+            <AngebotButton id="try-a-life" />
+            <AngebotButton id="try-a-life" ziel="demo" variante="text" text="Erst testen: Demo kostenlos spielen" />
+          </div>
+        </article>
+        <article class="kauf__karte kauf__karte--dunkel" aria-labelledby="kauf-workbook">
+          <p class="kauf__klein">Wenn du lieber auf Papier arbeitest</p>
+          <div>
+            <h3 id="kauf-workbook" class="kauf__name">{workbook.name}</h3>
+            <p class="kauf__unter">Mit Stift und Papier, am Desktop oder am Tablet</p>
+          </div>
+          <ul class="kauf__punkte">
+            {workbookPunkte.map((p) => <li><span aria-hidden="true">✓</span>{p}</li>)}
+          </ul>
+          <div class="kauf__fuss">
+            {workbookPreis && <p class="kauf__preis">{formatEuro(workbookPreis.betrag)}</p>}
+            <p class="kauf__klein">{preisHinweis(workbook)} · {workbook.lieferhinweis}</p>
+            <AngebotButton id="kursbuch" variante="hell" />
+          </div>
+        </article>
+      </div>
+      <p class="kauf__journal">Wenn du erst hineinschnuppern möchtest, <a href={seiten.journal}>fang mit dem kostenlosen Journal an</a>. In rund 90 Minuten klärst du, wer du in 12 Monaten sein willst. Am Ende steht ein erster Schritt für die nächsten 72 Stunden.</p>
+    </div>
+  </section>
+
+  {Number.isFinite(abPreis) && <FesterKnopf zeile="Try a Life" text={`Ab ${formatEuro(abPreis)} ansehen`} ziel="#kaufen" ab="#ergebnis" ausblendenBei="#kaufen" />}
 </Base>
 
+<script>
+  // Knöpfe oben öffnen den passenden Blick in App oder Workbook (Christine, 14.12.2026)
+  for (const knopf of document.querySelectorAll<HTMLAnchorElement>('[data-oeffne]')) {
+    knopf.addEventListener('click', (e) => {
+      const bereich = document.getElementById(knopf.dataset.oeffne!) as HTMLDetailsElement | null;
+      if (!bereich) return;
+      e.preventDefault();
+      bereich.open = true;
+      bereich.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  // Gedanken: Die Lupe deckt sie nach und nach auf, aufgedeckte bleiben scharf (Christine, 14.12.2026).
+  // Wer die Lupe mit Finger oder Maus führt, hat Vorrang; der Rundgang macht danach dort weiter.
+  const abschnitt = document.getElementById('gedanken');
+  const lupe = document.querySelector<HTMLElement>('[data-lupe]');
+  const liste = document.querySelector<HTMLElement>('.gedanken__liste');
+  const knoepfe = [...document.querySelectorAll<HTMLButtonElement>('[data-gedanke]')];
+  const karte = document.querySelector<HTMLElement>('[data-karte]');
+  const hinweis = document.querySelector<HTMLElement>('[data-gedanken-hinweis]');
+
+  if (abschnitt && lupe && liste && karte && knoepfe.length) {
+    const ruhig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const offen = new Set<number>();
+    let gewaehlt = -1;
+    let lx: number | null = null;
+    let ly: number | null = null;
+    let ziel: number | null = null;
+    let von: [number, number] = [0, 0];
+    let start = 0;
+    let pauseBis = 0;
+    let laeuft = false;
+    const dauer = 650;
+    const halt = 350;
+
+    const zeigeZustand = () => {
+      const alle = offen.size === knoepfe.length;
+      knoepfe.forEach((b, i) => {
+        b.classList.toggle('offen', offen.has(i));
+        b.classList.toggle('aktiv', i === gewaehlt);
+        b.setAttribute('aria-pressed', String(i === gewaehlt));
+      });
+      abschnitt.classList.toggle('hat-wahl', gewaehlt >= 0);
+      lupe.classList.toggle('weg', gewaehlt >= 0 || alle);
+      if (hinweis) {
+        hinweis.textContent =
+          gewaehlt >= 0
+            ? 'Du kannst jederzeit einen anderen Gedanken antippen.'
+            : alle
+              ? 'Tipp den Gedanken an, der zu dir passt.'
+              : 'Fahr mit dem Finger über die Gedanken und tipp den an, der zu dir passt.';
+      }
+    };
+
+    const setzeLupe = (x: number, y: number, pruefen: boolean) => {
+      const rad = Math.min(window.innerWidth, window.innerHeight) * 0.22;
+      const pos = `${Math.round(x - rad)}px ${Math.round(y - rad)}px`;
+      lx = x;
+      ly = y;
+      lupe.style.setProperty('-webkit-mask-position', pos);
+      lupe.style.maskPosition = pos;
+      if (!pruefen) return;
+      const r = lupe.getBoundingClientRect();
+      const px = r.left + x;
+      const py = r.top + y;
+      let neu = false;
+      knoepfe.forEach((b, i) => {
+        const q = b.getBoundingClientRect();
+        if (!offen.has(i) && px >= q.left - 12 && px <= q.right + 12 && py >= q.top - 12 && py <= q.bottom + 12) {
+          offen.add(i);
+          neu = true;
+        }
+      });
+      if (neu) zeigeZustand();
+    };
+
+    const rundgang = () => {
+      if (laeuft) return;
+      laeuft = true;
+      const schritt = (t: number) => {
+        if (gewaehlt >= 0 || offen.size === knoepfe.length) {
+          laeuft = false;
+          return;
+        }
+        requestAnimationFrame(schritt);
+        if (t < pauseBis) return;
+        const r = lupe.getBoundingClientRect();
+        if (ziel === null || offen.has(ziel)) {
+          const i = knoepfe.findIndex((_, k) => !offen.has(k));
+          const q = knoepfe[i].getBoundingClientRect();
+          ziel = i;
+          von = lx === null || ly === null ? [q.left - r.left, q.top - r.top + q.height / 2] : [lx, ly];
+          start = t;
+        }
+        const q = knoepfe[ziel].getBoundingClientRect();
+        const zx = q.left - r.left + q.width / 2;
+        const zy = q.top - r.top + q.height / 2;
+        const p = Math.min(1, (t - start) / dauer);
+        const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        setzeLupe(von[0] + (zx - von[0]) * e, von[1] + (zy - von[1]) * e, false);
+        if (p >= 1) {
+          offen.add(ziel);
+          ziel = null;
+          pauseBis = t + halt;
+          zeigeZustand();
+        }
+      };
+      requestAnimationFrame(schritt);
+    };
+
+    const waehle = (i: number) => {
+      gewaehlt = i;
+      karte.hidden = false;
+      for (const inhalt of karte.querySelectorAll<HTMLElement>('[data-antwort]')) inhalt.hidden = inhalt.dataset.antwort !== String(i);
+      zeigeZustand();
+    };
+
+    knoepfe.forEach((b, i) => b.addEventListener('click', () => waehle(i)));
+    for (const z of karte.querySelectorAll<HTMLButtonElement>('[data-zurueck]')) {
+      z.addEventListener('click', () => {
+        gewaehlt = -1;
+        karte.hidden = true;
+        zeigeZustand();
+        abschnitt.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setTimeout(rundgang, 600);
+      });
+    }
+
+    abschnitt.addEventListener('pointermove', (e) => {
+      if (gewaehlt >= 0 || offen.size === knoepfe.length) return;
+      const r = lupe.getBoundingClientRect();
+      pauseBis = performance.now() + 2500;
+      ziel = null;
+      setzeLupe(e.clientX - r.left, e.clientY - r.top, true);
+      rundgang();
+    });
+
+    abschnitt.classList.add('mit-lupe');
+    if (ruhig || !('IntersectionObserver' in window)) {
+      knoepfe.forEach((_, i) => offen.add(i));
+    } else {
+      new IntersectionObserver((eintraege) => {
+        if (eintraege.some((e) => e.isIntersecting)) rundgang();
+      }, { threshold: 0.3 }).observe(liste);
+    }
+    zeigeZustand();
+  }
+</script>
+
 <style>
-  .hero__demo {
-    margin-top: -8px;
+  /* ---------- Einstieg ---------- */
+  .start {
+    padding: clamp(32px, 7vw, 96px) 0 clamp(96px, 12vw, 160px);
   }
 
-  .einstieg__spiel {
-    margin-bottom: clamp(32px, 5vw, 64px);
+  .start__titel {
+    margin-top: 20px;
+    max-width: 15ch;
   }
 
-  /* Häufige Fragen */
-  .faq {
-    flex: 1 1 520px;
-    min-width: 0;
-  }
-
-  .faq details {
-    border-top: 1px solid var(--linie);
-  }
-
-  .faq details:last-child {
-    border-bottom: 1px solid var(--linie);
-  }
-
-  .faq summary {
-    cursor: pointer;
-    list-style: none;
+  .start__unten {
     display: flex;
+    flex-wrap: wrap;
+    gap: 28px 64px;
+    align-items: flex-end;
     justify-content: space-between;
-    gap: 16px;
-    padding: 18px 0;
-    min-height: 44px;
-    font-weight: 700;
+    margin-top: clamp(32px, 5vw, 56px);
   }
 
-  .faq summary::-webkit-details-marker {
+  .start__text {
+    max-width: 32rem;
+    font-size: clamp(18px, 1.5vw, 21px);
+    line-height: 1.55;
+    color: var(--tinte-hell);
+  }
+
+  /* ---------- Gedanken ---------- */
+  .gedanken {
+    position: relative;
+    background: linear-gradient(var(--kalk) 0%, var(--tinte) 22%, var(--tinte) 100%);
+    color: var(--kalk);
+    touch-action: pan-y;
+    padding: clamp(120px, 16vw, 220px) 0 120px;
+  }
+
+  .gedanken__titel {
+    font-weight: 400;
+    font-size: clamp(34px, 4.4vw, 64px);
+    line-height: 1;
+    margin-bottom: 12px;
+  }
+
+  .gedanken__hinweis {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: clamp(32px, 5vw, 56px);
+    font-size: 15px;
+    color: rgba(244, 241, 234, 0.62);
+  }
+
+  .gedanken__hinweis::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--zitrone);
+  }
+
+  .gedanken__feld {
+    position: relative;
+  }
+
+  .gedanken__liste,
+  .gedanken__lupe {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(14px, 2.4vw, 30px) clamp(20px, 3vw, 44px);
+    align-items: baseline;
+  }
+
+  .gedanke {
+    font-family: var(--schrift-titel);
+    font-variation-settings: 'opsz' 144, 'SOFT' 100;
+    letter-spacing: -0.02em;
+    font-weight: 400;
+    line-height: 1.1;
+    text-align: left;
+    background: none;
+    border: 0;
+    padding: 6px 0;
+    min-height: 44px;
+    color: rgba(244, 241, 234, 0.88);
+    cursor: pointer;
+    transition: filter 0.8s ease, opacity 0.8s ease, color 0.8s ease;
+  }
+
+  /* Verschwommen nur, wenn das Skript läuft; ohne Skript sind alle Gedanken lesbar */
+  :global(.js) .mit-lupe .gedanke:not(.offen):not(.aktiv):not(.gedanke--lupe) {
+    filter: blur(3.5px);
+    color: rgba(244, 241, 234, 0.55);
+  }
+
+  .gedanke.aktiv {
+    color: var(--kalk);
+  }
+
+  .hat-wahl .gedanke:not(.aktiv):not(.gedanke--lupe) {
+    opacity: 0.28;
+  }
+
+  .gedanke:focus-visible {
+    outline-color: var(--zitrone);
+  }
+
+  .gedanken__lupe {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    -webkit-mask-image: radial-gradient(circle closest-side, #000 62%, transparent 100%);
+    mask-image: radial-gradient(circle closest-side, #000 62%, transparent 100%);
+    -webkit-mask-size: 44vmin 44vmin;
+    mask-size: 44vmin 44vmin;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: -100vmax -100vmax;
+    mask-position: -100vmax -100vmax;
+    transition: opacity 0.8s ease;
+  }
+
+  .gedanke--lupe {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    color: var(--kalk);
+    cursor: default;
+  }
+
+  .gedanken__lupe.weg,
+  .gedanken:not(.mit-lupe) .gedanken__lupe {
+    opacity: 0;
+  }
+
+  /* Antwortkarte */
+  .karte {
+    margin-top: clamp(40px, 6vw, 72px);
+    background: var(--kalk);
+    color: var(--tinte);
+    border-radius: 28px;
+    padding: clamp(28px, 4vw, 56px);
+  }
+
+  .karte__inhalt {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px 64px;
+  }
+
+  .karte__inhalt[hidden] {
     display: none;
   }
 
-  .faq summary::after {
-    content: '+';
-    font-family: var(--schrift-titel);
-    font-size: 26px;
-    line-height: 1;
-    color: var(--terrakotta);
-  }
-
-  .faq details[open] summary::after {
-    content: '−';
-  }
-
-  .faq details p {
-    padding: 0 0 20px;
-    color: var(--text-gedaempft);
-  }
-
-  /* Einstieg: Journal und Try a Life */
-  .einstieg {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
-    gap: clamp(20px, 3vw, 40px);
-    margin-bottom: clamp(32px, 5vw, 64px);
-  }
-
-  .einstieg__karte {
-    display: flex;
-    flex-direction: column;
-    background: var(--papier-hell);
-    border: 1px solid var(--linie);
-    border-top: 3px solid var(--terrakotta);
-  }
-
-  .einstieg__bild {
-    display: block;
-    aspect-ratio: 16 / 9;
-    overflow: hidden;
-  }
-
-  .einstieg__bild :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .einstieg__bild--journal {
-    display: grid;
-    place-items: center;
-    background: var(--leinen);
-    padding: 20px;
-  }
-
-  .einstieg__bild--journal :global(img) {
-    width: auto;
-    height: 100%;
-    max-height: 260px;
-    object-fit: contain;
-    transform: rotate(-3deg);
-    box-shadow: 0 14px 30px rgba(34, 48, 44, 0.2);
-  }
-
-  .einstieg__demo {
-    margin-top: 0.75rem;
-  }
-
-  .einstieg__text {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 14px;
-    padding: clamp(22px, 3vw, 32px);
-  }
-
-  .einstieg__text h3 {
-    margin: 0;
-  }
-
-  .einstieg__wortmarke {
-    width: min(100%, 240px);
-    height: auto;
-  }
-
-  /* Erster Bildschirm */
-  .hero {
-    padding: clamp(40px, 6vw, 88px) 0 0;
-    overflow: hidden;
-  }
-
-  .hero__innen {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: clamp(32px, 5vw, 80px);
-  }
-
-  .hero__text {
-    flex: 1 1 520px;
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    padding-bottom: clamp(40px, 6vw, 96px);
+  .karte__kopf {
+    flex: 1 1 300px;
     min-width: 0;
   }
 
-  .hero__text .einleitung {
-    max-width: 34rem;
+  .karte__klein {
+    margin-bottom: 12px;
+    font-size: 14px;
+    color: var(--text-gedaempft);
   }
 
-  .hero__text .aktionen {
+  .karte__gedanke {
+    font-family: var(--schrift-titel);
+    font-variation-settings: 'opsz' 144, 'SOFT' 100;
+    font-size: clamp(26px, 2.8vw, 40px);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+  }
+
+  .karte__text {
+    flex: 1 1 420px;
+    min-width: 0;
+    max-width: 38rem;
+  }
+
+  .karte__absender {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .karte__absender p {
+    font-size: 14px;
+    line-height: 1.3;
+  }
+
+  .karte__absender span {
+    color: var(--text-gedaempft);
+  }
+
+  .karte__bild {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: 50% 28%;
+  }
+
+  .karte__antwort,
+  .karte__bruecke {
+    margin-bottom: 20px;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--tinte-hell);
+  }
+
+  .karte__frage {
+    margin-bottom: 20px;
+    padding: 20px 22px;
+    border-radius: 18px;
+    background: var(--papier-hell);
+    border: 1px solid var(--linie);
+  }
+
+  .karte__fragetext {
     margin-top: 8px;
+    font-family: var(--schrift-titel);
+    font-variation-settings: 'opsz' 144, 'SOFT' 100;
+    font-size: clamp(20px, 1.8vw, 24px);
+    line-height: 1.3;
   }
 
-  .hero__bild {
-    position: relative;
-    flex: 1 1 380px;
-    max-width: 560px;
+  .karte__basis {
+    margin-bottom: 20px;
+    border-top: 1px solid var(--linie);
+    border-bottom: 1px solid var(--linie);
+  }
+
+  .karte__basis summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .karte__basis p {
+    margin-bottom: 14px;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--tinte-hell);
+  }
+
+  .karte__ratgeber {
+    margin-bottom: 20px;
+  }
+
+  /* Aufklappen ohne Markierung des Browsers, Plus dreht sich zum Kreuz */
+  details > summary {
+    list-style: none;
+    cursor: pointer;
+  }
+
+  details > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .plus {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    transition: transform 0.3s ease;
+  }
+
+  details[open] > summary .plus {
+    transform: rotate(45deg);
+  }
+
+  /* ---------- Ergebnis ---------- */
+  .ergebnis {
+    background: linear-gradient(var(--tinte) 0%, var(--kalk) 30%);
+    padding: clamp(140px, 18vw, 240px) 0 120px;
+  }
+
+  .ergebnis__innen {
+    display: grid;
+    gap: 48px;
+  }
+
+  @media (min-width: 900px) {
+    .ergebnis__innen {
+      grid-template-columns: 5fr 7fr;
+      gap: 96px;
+      align-items: start;
+    }
+  }
+
+  .ergebnis__kopf .einleitung {
+    margin-top: 24px;
+    max-width: 30rem;
+    color: var(--tinte-hell);
+  }
+
+  .ergebnis__versprechen {
+    margin: 16px 0 32px;
+    font-family: var(--schrift-titel);
+    font-variation-settings: 'opsz' 144, 'SOFT' 100;
+    font-size: clamp(24px, 2.4vw, 34px);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+
+  .ergebnis__liste {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--linie);
+  }
+
+  .ergebnis__liste li {
+    display: flex;
+    gap: 16px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--linie);
+    font-family: var(--schrift-titel);
+    font-variation-settings: 'opsz' 144, 'SOFT' 100;
+    font-size: clamp(20px, 1.8vw, 24px);
+    line-height: 1.3;
+  }
+
+  .ergebnis__liste span {
+    color: var(--terrakotta);
+    font-family: var(--schrift-text);
+    font-weight: 700;
+  }
+
+  /* ---------- Methode ---------- */
+  .methode {
+    padding: 40px 0 140px;
+  }
+
+  .methode__einleitung {
+    margin: 16px 0 48px;
+    max-width: 34rem;
+    color: var(--tinte-hell);
+  }
+
+  .methode__liste {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .schritt {
+    position: sticky;
+    top: var(--oben);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px 56px;
+    align-items: flex-start;
+    min-height: 340px;
+    padding: clamp(28px, 4vw, 56px);
+    background: var(--papier-hell);
+    border: 1px solid var(--linie);
+    border-radius: 28px;
+  }
+
+  .schritt__nr {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-weight: 200;
+    font-size: clamp(88px, 12vw, 168px);
+    line-height: 0.78;
+    letter-spacing: -0.06em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .schritt__nr span {
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    line-height: 1.3;
+    color: var(--text-gedaempft);
+  }
+
+  .schritt > div {
+    flex: 1 1 420px;
+    min-width: 0;
+  }
+
+  .schritt h3 {
+    margin-bottom: 18px;
+    font-size: clamp(30px, 4vw, 58px);
+    line-height: 1;
+  }
+
+  .schritt p {
+    max-width: 34rem;
+    font-size: clamp(17px, 1.4vw, 20px);
+    line-height: 1.55;
+    color: var(--tinte-hell);
+  }
+
+  .methode__aktionen {
+    margin-top: 48px;
+  }
+
+  /* ---------- Entstehung ---------- */
+  .entstehung {
+    padding: 40px 0 120px;
+  }
+
+  .entstehung__innen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 48px 72px;
+    align-items: center;
+  }
+
+  .entstehung__bild {
+    flex: 1 1 360px;
+    min-width: 0;
     aspect-ratio: 4 / 5;
+    max-height: 720px;
+    border-radius: 28px;
     overflow: hidden;
-    margin-left: auto;
-    margin-bottom: clamp(40px, 6vw, 96px);
-    background: var(--leinen);
   }
 
-  /* Hauptfoto füllt den Rahmen; der Ausschnitt hält das Gesicht im oberen Drittel */
-  .hero__bild :global(img) {
-    display: block;
+  .entstehung__bild img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     object-position: 50% 28%;
   }
 
-  @media (max-width: 860px) {
-    .hero__bild {
-      margin: 0 auto clamp(40px, 6vw, 96px);
-      max-width: 460px;
-      width: 100%;
-    }
+  .entstehung__text {
+    flex: 1 1 420px;
+    min-width: 0;
   }
 
-  /* „Neu“-Hinweis */
-  .neu {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 14px;
-    align-self: flex-start;
-    margin-top: 12px;
-    padding: 14px 20px 14px 18px;
-    background: var(--papier-hell);
-    border-left: 2px solid var(--terrakotta);
+  .entstehung__text h2 {
+    margin-bottom: 24px;
+  }
+
+  .entstehung__text .einleitung {
+    max-width: 34rem;
+    color: var(--tinte-hell);
+  }
+
+  .entstehung__name {
+    margin: 32px 0;
+    font-family: var(--schrift-titel);
+    font-size: clamp(24px, 2.4vw, 32px);
+    line-height: 1.25;
+  }
+
+  .entstehung__newsletter {
+    margin-top: clamp(56px, 8vw, 96px);
+  }
+
+  /* ---------- Ratgeber ---------- */
+  .ratgeber {
+    padding: 0 0 120px;
+  }
+
+  .ratgeber h2 {
+    margin-bottom: 40px;
+  }
+
+  .ratgeber__karten {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 20px;
+  }
+
+  .artikel {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     color: var(--tinte);
     text-decoration: none;
-    font-size: 15px;
-    line-height: 1.45;
-    transition: background-color 300ms var(--kurve);
+    background: var(--papier-hell);
+    border: 1px solid var(--linie);
+    border-radius: 20px;
+    transition: border-color 250ms var(--kurve), transform 250ms var(--kurve);
   }
 
-  .neu:hover,
-  .neu:focus-visible {
-    background: #fdfcf9;
+  .artikel:hover,
+  .artikel:focus-visible {
     color: var(--tinte);
+    border-color: var(--tinte);
   }
 
-  .neu__label {
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.2em;
+  .artikel__bild {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  .artikel__text {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 24px 24px 28px;
+  }
+
+  .artikel__thema {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--terrakotta-tief);
   }
 
-  .neu__text {
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-underline-offset: 3px;
-    transition: text-decoration-color 250ms var(--kurve);
-  }
-
-  .neu:hover .neu__text {
-    text-decoration-color: var(--terrakotta);
-  }
-
-  /* Fragen */
-  .fragen {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
-    gap: 0 clamp(32px, 5vw, 72px);
-  }
-
-  .fragen li {
-    border-top: 1px solid var(--linie);
-    padding: 28px 0 32px;
-  }
-
-  .fragen blockquote {
-    margin: 0;
-  }
-
-  .fragen p {
+  .artikel__titel {
     font-family: var(--schrift-titel);
-    font-style: italic;
-    font-weight: 500;
-    font-size: clamp(24px, 2.3vw, 30px);
-    line-height: 1.25;
+    font-variation-settings: 'opsz' 144, 'SOFT' 100;
+    font-size: clamp(24px, 2.2vw, 30px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
   }
 
-  .fragen__auf {
-    color: var(--terrakotta-tief);
+  .artikel__beschreibung {
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--tinte-hell);
   }
 
-  /* Module */
-  .module {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr));
-    gap: clamp(20px, 3vw, 40px);
-    margin-top: clamp(48px, 6vw, 88px);
+  .artikel__zeit {
+    margin-top: auto;
+    padding-top: 8px;
+    font-size: 15px;
+    color: var(--text-gedaempft);
   }
 
-  /* Workbook */
-  .kursbuch__innen {
-    padding: clamp(28px, 5vw, 72px);
+  .ratgeber__alle {
+    margin-top: 36px;
+  }
+
+  /* ---------- Fragen und Einblick ---------- */
+  .fragen {
+    padding: 40px 0 120px;
+  }
+
+  .fragen__innen {
+    max-width: calc(1000px + 2 * var(--rand));
+  }
+
+  .fragen h2,
+  .einblick h2 {
+    margin-bottom: 40px;
+  }
+
+  .fragen__liste {
+    border-bottom: 1px solid var(--linie);
+  }
+
+  .frage {
+    border-top: 1px solid var(--linie);
+  }
+
+  .frage summary {
     display: flex;
-    flex-wrap: wrap;
-    gap: clamp(40px, 6vw, 96px);
+    justify-content: space-between;
+    gap: 20px;
     align-items: center;
+    padding: 24px 0;
+    min-height: 44px;
   }
 
-  .kursbuch__bild {
-    flex: 1 1 340px;
-    max-width: 480px;
-    min-height: 320px;
+  .frage .plus {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--tinte);
+    font-size: 22px;
   }
 
-  .kursbuch__bild :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+  .frage__titel {
+    display: block;
+    font-family: var(--schrift-titel);
+    font-variation-settings: 'opsz' 144, 'SOFT' 100;
+    font-size: clamp(22px, 2.2vw, 30px);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
   }
 
-  .kursbuch__text {
-    flex: 1 1 440px;
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    min-width: 0;
+  .frage > p {
+    max-width: 44rem;
+    margin-bottom: 28px;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--tinte-hell);
   }
 
-
-  .kursbuch__liefer {
-    font-weight: 700;
+  .frage > .frage__link {
     margin-top: -8px;
   }
 
-  .kursbuch__hinweis {
-    font-size: 12.5px;
-    line-height: 1.6;
-    color: var(--leinen);
-    max-width: 46ch;
+  .einblick {
+    padding: 0 0 120px;
   }
 
-  .kursbuch__hinweis a {
-    color: var(--kalk);
-    text-decoration-color: var(--terrakotta-hell);
+  .einblick h2 {
+    margin-bottom: 16px;
   }
 
-  .kursbuch__hinweis a:hover {
-    color: var(--terrakotta-hell);
+  .einblick__einleitung {
+    margin-bottom: 40px;
+    max-width: 34rem;
+    color: var(--tinte-hell);
   }
 
-  /* Was bremst, was hilft */
-  .bremse {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
-    gap: clamp(28px, 4vw, 64px);
-  }
-
-  .bremse__spalte {
-    border-top: 2px solid var(--tinte);
-    padding-top: 22px;
+  .einblick__summary {
     display: flex;
-    flex-direction: column;
-    gap: 16px;
-    max-width: var(--breite-text);
-  }
-
-  .bremse__spalte--hilft {
-    border-top-color: var(--terrakotta);
-  }
-
-  .bremse__titel {
-    font-family: var(--schrift-text);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    line-height: 1.5;
-    color: var(--terrakotta-tief);
-    margin: 0;
-  }
-
-  .bremse__satz {
-    font-family: var(--schrift-titel);
-    font-style: italic;
-    font-weight: 500;
-    font-size: clamp(24px, 2.3vw, 30px);
-    line-height: 1.25;
-  }
-
-  .bremse__schritte {
-    list-style: none;
-    counter-reset: schritt;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .bremse__schritte li {
-    counter-increment: schritt;
-    display: grid;
-    grid-template-columns: 36px minmax(0, 1fr);
-  }
-
-  .bremse__schritte li::before {
-    content: counter(schritt, decimal-leading-zero);
-    font-family: var(--schrift-titel);
-    font-size: 22px;
-    line-height: 1.2;
-    color: var(--terrakotta);
-  }
-
-  /* Drei mögliche Leben */
-  .weg-kopf {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: clamp(28px, 4vw, 56px);
-    align-items: end;
-  }
-
-  @media (min-width: 960px) {
-    .weg-kopf {
-      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    }
-  }
-
-  .weg-kopf__bild {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-  }
-
-  .leben {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-    gap: clamp(20px, 2.5vw, 32px);
-  }
-
-  .leben__bild {
-    display: block;
-    width: calc(100% + 2 * clamp(24px, 3vw, 40px));
-    max-width: none;
-    height: auto;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    margin: calc(-1 * clamp(24px, 3vw, 40px)) calc(-1 * clamp(24px, 3vw, 40px)) 8px;
-  }
-
-  .leben__karte {
-    border: 1px solid var(--linie);
-    border-top: 2px solid var(--terrakotta);
-    padding: clamp(24px, 3vw, 40px);
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    transition: background-color 300ms var(--kurve);
-  }
-
-  .leben__karte:hover {
-    background: var(--papier-hell);
-  }
-
-  .leben__karte h3 {
-    font-size: clamp(32px, 3vw, 42px);
-    line-height: 1;
-    margin: 0;
-  }
-
-  .leben__karte p {
-    font-size: 17px;
-    line-height: 1.55;
-  }
-
-  .leben__danach {
-    margin-top: clamp(28px, 3vw, 44px);
-    color: var(--text-gedaempft);
-  }
-
-  .programme__hinweis {
-    margin-top: clamp(24px, 3vw, 36px);
-    color: var(--text-gedaempft);
-  }
-
-  /* Wer dich begleitet */
-  .ueber {
-    display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: clamp(40px, 6vw, 96px);
+    gap: 20px;
+    flex-wrap: wrap;
   }
 
-  .ueber__text {
-    flex: 1 1 520px;
+  .einblick__vorschau {
+    display: flex;
+    gap: 6px;
+  }
+
+  .einblick__vorschau img {
+    width: 82px;
+    height: 58px;
+    object-fit: cover;
+    border: 1px solid var(--linie);
+    border-radius: 4px;
+    background: #fff;
+  }
+
+  .einblick__vorschau--hoch img {
+    width: 34px;
+    height: 72px;
+  }
+
+  .einblick__unter {
+    display: block;
+    margin-top: 4px;
+    font-size: 15px;
+    color: var(--text-gedaempft);
+  }
+
+  .einblick__slider {
+    padding: 8px 0 40px;
+  }
+
+  .einblick__demo {
+    margin-top: 28px;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--tinte-hell);
+  }
+
+  /* ---------- Kaufbereich ---------- */
+  .kauf {
+    --uebergang: 200px;
+    padding-top: 240px;
+    padding-bottom: 64px;
+  }
+
+  .kauf__titel {
+    margin-bottom: 48px;
+    font-weight: 400;
+    font-size: clamp(48px, 7vw, 112px);
+    line-height: 0.95;
+  }
+
+  .kauf__karten {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .kauf__karte {
     display: flex;
     flex-direction: column;
     gap: 24px;
-    align-items: flex-start;
-    min-width: 0;
+    padding: clamp(28px, 3.5vw, 48px);
+    border-radius: 28px;
   }
 
-  .ueber__text .kopfblock {
-    margin-bottom: 0;
+  .kauf__karte--hell {
+    background: var(--kalk);
+    color: var(--tinte);
   }
 
-  .ueber__text .einleitung {
-    max-width: var(--breite-text);
+  .kauf__karte--dunkel {
+    background: #1c2b26;
+    border: 1px solid #33443e;
+    color: var(--kalk);
   }
 
-  .ueber__foto {
-    flex: 0 1 340px;
-    display: flex;
-    justify-content: center;
-    margin: 0 auto;
+  .kauf__marke {
+    align-self: flex-start;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--zitrone);
+    color: var(--tinte);
+    font-size: 14px;
+    font-weight: 600;
   }
 
-  /* Weitere Wege neben dem Workbook */
-  .kursbuch__titel {
-    font-size: clamp(36px, 4vw, 56px);
-    line-height: 1;
+  .kauf__name {
+    font-size: clamp(30px, 3vw, 44px);
+    line-height: 1.05;
+  }
+
+  .kauf__unter {
+    margin-top: 6px;
+    font-size: 17px;
+    opacity: 0.8;
+  }
+
+  .kauf__punkte {
+    list-style: none;
     margin: 0;
-  }
-
-  .wege {
+    padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-    gap: clamp(20px, 2.5vw, 32px);
-    margin-top: clamp(20px, 2.5vw, 32px);
+    gap: 12px;
+    font-size: 17px;
+    line-height: 1.5;
   }
 
-  .wege__karte {
-    border: 1px solid var(--linie);
-    border-top: 2px solid var(--terrakotta);
-    padding: clamp(24px, 3vw, 36px);
+  .kauf__punkte li {
+    display: flex;
+    gap: 12px;
+  }
+
+  .kauf__punkte span {
+    font-weight: 700;
+    color: var(--terrakotta);
+  }
+
+  .kauf__karte--dunkel .kauf__punkte span {
+    color: var(--zitrone);
+  }
+
+  .kauf__fuss {
+    margin-top: auto;
     display: flex;
     flex-direction: column;
-    gap: 14px;
     align-items: flex-start;
-    transition: background-color 300ms var(--kurve);
+    gap: 14px;
   }
 
-  .wege__karte:hover {
-    background: var(--papier-hell);
+  .kauf__preis {
+    font-family: var(--schrift-titel);
+    font-variation-settings: 'opsz' 144, 'SOFT' 100;
+    font-size: 48px;
+    line-height: 1;
+    font-weight: 450;
   }
 
-  .wege__karte .textlink {
-    margin-top: auto;
+  .kauf__klein {
+    font-size: 14px;
+    opacity: 0.8;
+  }
+
+  /* Helle Karte im dunklen Schluss: dunkle Knöpfe und Links */
+  .kauf__karte--hell :global(.button) {
+    background: var(--tinte);
+    border-color: var(--tinte);
+    color: var(--kalk);
+  }
+
+  .kauf__karte--hell :global(.button:hover),
+  .kauf__karte--hell :global(.button:focus-visible) {
+    background: var(--tinte-hell);
+    border-color: var(--tinte-hell);
+    color: var(--kalk);
+  }
+
+  .kauf__karte--hell :global(.textlink),
+  .kauf__karte--hell :global(.textlink:hover),
+  .kauf__karte--hell :global(.textlink:focus-visible) {
+    color: var(--tinte);
+  }
+
+  .kauf__karte--hell :focus-visible {
+    outline-color: var(--tinte);
+  }
+
+  .kauf__journal {
+    margin-top: 36px;
+    max-width: 44rem;
+    font-size: 17px;
+    line-height: 1.6;
+    color: rgba(244, 241, 234, 0.75);
+  }
+
+  /* ---------- Bewegung beim Scrollen (nur wo der Browser es kann und Bewegung erwünscht ist) ---------- */
+  @keyframes rv {
+    from {
+      opacity: 0;
+      transform: translateY(40px);
+      filter: blur(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+  }
+
+  @keyframes iris {
+    from {
+      clip-path: circle(22% at 50% 38%);
+    }
+    to {
+      clip-path: circle(80% at 50% 50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .rv {
+        animation: rv linear both;
+        animation-timeline: view();
+        animation-range: entry 5% cover 30%;
+      }
+
+      .iris {
+        animation: iris linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 55%;
+      }
+    }
   }
 </style>
