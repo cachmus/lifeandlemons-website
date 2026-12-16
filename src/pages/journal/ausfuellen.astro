@@ -6,25 +6,41 @@
  *
  * - Nur über den Link in Journal-Mail 1, nicht in Suche, Sitemap oder Navigation (ohneSuche in site.ts).
  * - Antworten liegen ausschließlich im localStorage dieses Geräts (Schlüssel `lal-journal`). Kein Server, kein Tracking.
- * - „Als PDF sichern“ öffnet den Druckdialog des Browsers; die Druckansicht zeigt Fragen und Antworten.
- * - Texte: src/config/journalSeite.ts (Journal wortgleich, neue Bedientexte als Vorschlag gekennzeichnet).
+ * - „Als PDF sichern“ öffnet den Druckdialog. Gedruckt wird ein eigens gestaltetes Dokument (.ausdruck) mit den Antworten,
+ *   nicht die Bildschirmseite (Christine, 16.12.2026: „PDF Output sollte deutlich ästhetischer gestaltet werden“).
+ * - Texte: src/config/journalSeite.ts (Journal wortgleich, Änderungen und neue Bedientexte dort vermerkt).
  */
 import Base from '../../layouts/Base.astro';
 import { seiten } from '../../config/site';
 import {
   kopf, willkommen, fragen, zweck, lebensradBereiche, whoToBeSaetze, selbstcheck, teile, monatsfragen,
-  auswertung, weiter, grundlagen, ui, type Feld,
+  auswertung, weiter, grundlagen, ui, werteliste, radFarben, type Feld, type Block,
 } from '../../config/journalSeite';
 
 /** **fett** im Fließtext */
 const fett = (t: string) => t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-const rad = { mitte: 160, innen: 18, aussen: 140 };
-const winkel = (i: number) => -90 + i * 40;
-const punkt = (r: number, w: number) => {
-  const b = (w * Math.PI) / 180;
-  return `${(rad.mitte + r * Math.cos(b)).toFixed(1)} ${(rad.mitte + r * Math.sin(b)).toFixed(1)}`;
-};
-const ringRadius = (n: number) => rad.innen + ((rad.aussen - rad.innen) * n) / 10;
+
+// Lebensrad wie in der App: Familie oben links, die langen Namen oben und unten
+const R = { innen: 14, aussen: 110, schrift: 128 };
+const START = -150;
+const grad = (i: number) => START + i * 40;
+const xy = (r: number, w: number) => [r * Math.cos((w * Math.PI) / 180), r * Math.sin((w * Math.PI) / 180)];
+const ring = (n: number) => R.innen + ((R.aussen - R.innen) * n) / 10;
+const beschriftung = lebensradBereiche.map((b, i) => {
+  const w = grad(i) + 20;
+  const [x, y] = xy(R.schrift, w);
+  const c = Math.cos((w * Math.PI) / 180);
+  const s = Math.sin((w * Math.PI) / 180);
+  return { name: b.name, x, y: y + (s > 0.6 ? 9 : s < -0.6 ? -3 : 4), anker: c > 0.25 ? 'start' : c < -0.25 ? 'end' : 'middle' };
+});
+const speichen = lebensradBereiche.map((_, i) => xy(R.aussen, grad(i)));
+
+const satzVon = (i: number) => whoToBeSaetze[i].replace(/\s*…$/, '');
+const feldNr = (basis: number, i: number) => `f0${basis + i * 2}`;
+const kompassBloecke = [
+  { titel: 'Meine drei wichtigsten Werte', ids: ['f047', 'f049', 'f051'], quelle: ui.kompassQuelle.werte },
+  { titel: 'Mein Lebensgefühl im neuen Jahr', ids: ['f048', 'f050', 'f052'], quelle: ui.kompassQuelle.gefuehl },
+];
 ---
 
 <Base title={ui.seitentitel} description={ui.beschreibung} noindex ohneKaufbutton dunklerSchluss>
@@ -34,10 +50,9 @@ const ringRadius = (n: number) => rad.innen + ((rad.aussen - rad.innen) * n) / 1
         <p class="label">{kopf.label}</p>
         <h1>Wer will ich <br />in 12 Monaten <span class="pivot">sein?</span></h1>
         <p class="einleitung">{kopf.unterzeile}</p>
-
         <aside class="journal-speicher" aria-labelledby="speicher-titel">
           <p class="journal-speicher__titel" id="speicher-titel">{ui.speicherTitel}</p>
-          <p data-speicher-text>{ui.speicherText}</p>
+          <p>{ui.speicherText}</p>
           <p class="journal-speicher__fehler" data-speicher-fehler hidden>{ui.speicherFehler}</p>
         </aside>
       </div>
@@ -56,22 +71,22 @@ const ringRadius = (n: number) => rad.innen + ((rad.aussen - rad.innen) * n) / 1
           ))}
         </dl>
         <div class="journal-zweck">
-          <p class="journal-zweck__titel">{zweck.titel}</p>
+          <p class="journal-klein">{zweck.titel}</p>
           {zweck.absaetze.map((a) => <p>{a}</p>)}
         </div>
       </div>
     </section>
 
-    <nav class="journal-abschnitt journal-inhalt nur-bildschirm" aria-labelledby="inhalt-titel">
+    <nav class="journal-abschnitt" aria-labelledby="inhalt-titel">
       <div class="container journal-schmal">
         <h2 class="journal-h2" id="inhalt-titel">{ui.inhaltTitel}</h2>
-        <label class="journal-kurzweg-schalter">
+        <label class="journal-haken">
           <input type="checkbox" data-kurzweg-schalter />
           <span><span class="zitrone" aria-hidden="true"></span>{ui.kurzweg}</span>
         </label>
         <ol class="journal-teilliste">
           {teile.map((t) => (
-            <li data-teil-eintrag={t.nr} data-ohne-kurzweg={t.uebungen.some((u) => u.kurzweg) ? undefined : ''}>
+            <li data-ohne-kurzweg={t.uebungen.some((u) => u.kurzweg) ? undefined : ''}>
               <a href={`#teil-${t.nr}`}>
                 <span class="journal-teilliste__nr">{t.nr}</span>
                 <span>
@@ -88,9 +103,9 @@ const ringRadius = (n: number) => rad.innen + ((rad.aussen - rad.innen) * n) / 1
 
     {
       teile.map((t) => (
-        <section class="journal-abschnitt journal-teil" id={`teil-${t.nr}`} data-teil={t.nr} data-ohne-kurzweg={t.uebungen.some((u) => u.kurzweg) ? undefined : ''}>
+        <section class="journal-abschnitt" id={`teil-${t.nr}`} data-teil={t.nr} data-ohne-kurzweg={t.uebungen.some((u) => u.kurzweg) ? undefined : ''}>
           <div class="container journal-schmal">
-            <p class="journal-teilkopf">Teil {t.nr} · {t.kopf}</p>
+            <p class="journal-klein">Teil {t.nr} · {t.kopf}</p>
             <h2 class="journal-h2 journal-teiltitel">
               <span class="journal-teilnr">{t.nr}</span> {t.titel}
             </h2>
@@ -100,32 +115,31 @@ const ringRadius = (n: number) => rad.innen + ((rad.aussen - rad.innen) * n) / 1
               <article class="journal-uebung" data-kurzweg={u.kurzweg ? '' : undefined}>
                 {t.nr !== 5 && (
                   <h3 class="journal-h3">
-                    <span class="journal-uebung__nr">{u.nr}</span> {u.titel}
-                    <span class="journal-uebung__zeit">{u.minuten} Minuten</span>
+                    <span class="journal-nr">{u.nr}</span> {u.titel}
+                    <span class="journal-zeit">{u.minuten} Minuten</span>
                     {u.kurzweg && <span class="journal-kurzweg"><span class="zitrone" aria-hidden="true"></span>Kurzweg</span>}
                   </h3>
                 )}
-                {u.bloecke.map((b) => {
+                {u.bloecke.map((b: Block) => {
                   if (b.art === 'absatz') return <p set:html={fett(b.text)} />;
                   if (b.art === 'gedanke') return <blockquote class="journal-gedanke"><p>{b.text}</p></blockquote>;
                   if (b.art === 'merke') return <p class="journal-merke" set:html={fett(b.text)} />;
                   if (b.art === 'weiter') return <p class="journal-weiter">{b.text} →</p>;
-                  if (b.art === 'stichworte')
-                    return <ul class="journal-stichworte">{b.woerter.map((w) => <li>{w}</li>)}</ul>;
+                  if (b.art === 'stichworte') return <ul class="journal-stichworte">{b.woerter.map((w) => <li>{w}</li>)}</ul>;
                   if (b.art === 'felder' || b.art === 'fazit') {
                     const felder: Feld[] = b.art === 'felder' ? b.felder : [b.feld];
                     return (
-                      <div class:list={['journal-felder', b.art === 'felder' && b.spalten ? `journal-felder--${b.spalten}` : '', b.art === 'fazit' && 'journal-fazit']}>
+                      <div class:list={['journal-raster', b.art === 'felder' && b.spalten && `journal-raster--${b.spalten}`, b.art === 'fazit' && 'journal-fazit']}>
                         {felder.map((f) => (
                           <label class="journal-feld">
                             <span class="journal-feld__label">{f.label}</span>
-                            {f.typ === 'text' && f.hilfe && <span class="journal-feld__hilfe">{f.hilfe}</span>}
+                            <span class="journal-feld__hilfe">{f.hilfe ?? ''}</span>
                             <span class="journal-feld__eingabe">
                               {f.satzanfang && <span class="journal-feld__anfang">{f.satzanfang}</span>}
                               {f.typ === 'zeile' ? (
-                                <input type="text" name={f.id} data-feld={f.id} autocomplete="off" />
+                                <input type="text" data-feld={f.id} autocomplete="off" />
                               ) : (
-                                <textarea name={f.id} data-feld={f.id} rows={f.zeilen ?? 4} />
+                                <textarea data-feld={f.id} rows={f.zeilen ?? 4} />
                               )}
                             </span>
                           </label>
@@ -133,32 +147,61 @@ const ringRadius = (n: number) => rad.innen + ((rad.aussen - rad.innen) * n) / 1
                       </div>
                     );
                   }
+                  if (b.art === 'bezug')
+                    return (
+                      <div class="journal-bezug">
+                        <p class="journal-klein">{b.titel}</p>
+                        <dl>
+                          {b.felder.map((f) => (
+                            <div>
+                              <dt>{f.label}</dt>
+                              <dd data-bezug={f.id} data-leer-text={ui.bezugLeer}>{ui.bezugLeer}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </div>
+                    );
+                  if (b.art === 'werteliste')
+                    return (
+                      <details class="journal-werte">
+                        <summary>{ui.wertelisteKnopf}</summary>
+                        <p class="journal-feld__hilfe">{ui.wertelisteHinweis}</p>
+                        <div class="journal-werte__gruppen">
+                          {werteliste.gruppen.map((g) => (
+                            <div>
+                              <p class="journal-werte__gruppe">{g.gruppe}</p>
+                              <ul>{g.werte.map((w) => <li>{w}</li>)}</ul>
+                            </div>
+                          ))}
+                        </div>
+                      </details>
+                    );
+                  if (b.art === 'satzwahl')
+                    return (
+                      <div class="journal-bezug" data-satzwahl>
+                        <p class="journal-klein">{ui.satzwahlTitel}</p>
+                        <p class="journal-feld__hilfe" data-satzwahl-hinweis>{ui.satzwahlHinweis}</p>
+                        <div class="journal-satzwahl" data-satzwahl-liste></div>
+                        <p class="journal-feld__hilfe" data-satzwahl-leer>{ui.satzwahlLeer}</p>
+                      </div>
+                    );
                   if (b.art === 'lebensrad')
                     return (
                       <div class="journal-lebensrad">
-                        <svg class="journal-rad" viewBox="-30 -22 380 364" role="img" aria-label="Dein Lebensrad" data-rad>
-                          {lebensradBereiche.map((_, i) => (
-                            <path class="journal-rad__fuellung" data-rad-feld={lebensradBereiche[i].id} d="" />
-                          ))}
-                          {Array.from({ length: 10 }, (_, n) => (
-                            <circle cx={rad.mitte} cy={rad.mitte} r={ringRadius(n + 1)} class:list={['journal-rad__ring', n === 4 && 'journal-rad__ring--mitte', n === 9 && 'journal-rad__ring--aussen']} />
-                          ))}
-                          {lebensradBereiche.map((_, i) => (
-                            <line x1={rad.mitte} y1={rad.mitte} x2={punkt(rad.aussen, winkel(i)).split(' ')[0]} y2={punkt(rad.aussen, winkel(i)).split(' ')[1]} class="journal-rad__speiche" />
-                          ))}
-                          {lebensradBereiche.map((bereich, i) => {
-                            const [x, y] = punkt(rad.aussen + 12, winkel(i) + 20).split(' ');
-                            return <text x={x} y={y} class="journal-rad__name" text-anchor="middle" dominant-baseline="middle">{bereich.name}</text>;
-                          })}
+                        <svg class="rad" viewBox="-200 -150 400 300" role="img" aria-label="Dein Lebensrad" data-rad>
+                          {lebensradBereiche.map((bereich) => <path data-rad-feld={bereich.id} d="" />)}
+                          {Array.from({ length: 10 }, (_, n) => <circle r={ring(n + 1)} class:list={['rad__ring', (n === 4 || n === 9) && 'rad__ring--stark']} />)}
+                          {speichen.map(([x, y]) => <line x1="0" y1="0" x2={x} y2={y} class="rad__speiche" />)}
+                          {beschriftung.map((l) => <text x={l.x} y={l.y} text-anchor={l.anker} class="rad__name">{l.name}</text>)}
                         </svg>
                         <div class="journal-skalen">
-                          {lebensradBereiche.map((bereich) => (
-                            <fieldset class="journal-skala">
+                          {lebensradBereiche.map((bereich, i) => (
+                            <fieldset class="journal-skala" style={`--farbe:${radFarben[i]}`}>
                               <legend>
-                                {bereich.name}
+                                <span class="journal-skala__name"><span class="journal-skala__punkt" aria-hidden="true"></span>{bereich.name}</span>
                                 <span class="journal-skala__wert" data-skala-wert={`lebensrad_${bereich.id}`}>{ui.lebensradOffen}</span>
                               </legend>
-                              <div class="journal-skala__knoepfe">
+                              <div class="journal-knoepfe journal-knoepfe--10">
                                 {Array.from({ length: 10 }, (_, n) => (
                                   <label>
                                     <input type="radio" name={`lebensrad_${bereich.id}`} value={n + 1} data-feld={`lebensrad_${bereich.id}`} />
@@ -173,16 +216,18 @@ const ringRadius = (n: number) => rad.innen + ((rad.aussen - rad.innen) * n) / 1
                     );
                   if (b.art === 'gefuehle')
                     return (
-                      <div class="journal-tabelle">
+                      <div class="journal-zeilen">
                         {[0, 1, 2].map((i) => (
-                          <div class="journal-tabelle__zeile journal-tabelle__zeile--gefuehl">
+                          <div class="journal-raster journal-raster--gefuehl journal-zeile">
                             <label class="journal-feld">
                               <span class="journal-feld__label">Mein Wort {i + 1}</span>
-                              <input type="text" data-feld={`f0${12 + i * 2}`} name={`f0${12 + i * 2}`} autocomplete="off" />
+                              <span class="journal-feld__hilfe"></span>
+                              <input type="text" data-feld={feldNr(12, i)} autocomplete="off" />
                             </label>
                             <label class="journal-feld">
                               <span class="journal-feld__label">Daran merke ich es im Alltag</span>
-                              <textarea rows="2" data-feld={`f0${13 + i * 2}`} name={`f0${13 + i * 2}`} />
+                              <span class="journal-feld__hilfe"></span>
+                              <textarea rows="2" data-feld={feldNr(13, i)} />
                             </label>
                           </div>
                         ))}
@@ -190,62 +235,71 @@ const ringRadius = (n: number) => rad.innen + ((rad.aussen - rad.innen) * n) / 1
                     );
                   if (b.art === 'whotobe')
                     return (
-                      <div class="journal-tabelle">
+                      <div class="journal-zeilen">
                         {whoToBeSaetze.map((anfang, i) => (
-                          <div class="journal-tabelle__zeile journal-tabelle__zeile--satz">
-                            <label class="journal-wahl" title={ui.markieren}>
-                              <input type="checkbox" data-feld={`wahl${i}`} name={`wahl${i}`} />
+                          <div class="journal-zeile journal-satzzeile">
+                            <label class="journal-wahl">
+                              <input type="checkbox" data-feld={`wahl${i}`} />
                               <span class="nur-screenreader">{ui.markieren}: Satz {i + 1}</span>
                             </label>
-                            <label class="journal-feld">
-                              <span class="journal-feld__label">Mein Satz {i + 1}</span>
-                              <span class="journal-feld__eingabe">
-                                <span class="journal-feld__anfang">{anfang}</span>
-                                <textarea rows="2" data-feld={`f0${18 + i * 2}`} name={`f0${18 + i * 2}`} />
-                              </span>
-                            </label>
-                            <label class="journal-feld journal-feld--wert">
-                              <span class="journal-feld__label">Wert dahinter</span>
-                              <input type="text" data-feld={`f0${19 + i * 2}`} name={`f0${19 + i * 2}`} autocomplete="off" />
-                            </label>
+                            <div class="journal-raster journal-raster--satz">
+                              <label class="journal-feld">
+                                <span class="journal-feld__label">Mein Satz {i + 1}</span>
+                                <span class="journal-feld__hilfe"></span>
+                                <span class="journal-feld__eingabe">
+                                  <span class="journal-feld__anfang">{anfang}</span>
+                                  <textarea rows="2" data-feld={feldNr(18, i)} />
+                                </span>
+                              </label>
+                              <label class="journal-feld">
+                                <span class="journal-feld__label">Wert dahinter</span>
+                                <span class="journal-feld__hilfe"></span>
+                                <input type="text" data-feld={feldNr(19, i)} autocomplete="off" />
+                              </label>
+                            </div>
                           </div>
                         ))}
                       </div>
                     );
                   if (b.art === 'rueckwaerts')
                     return (
-                      <div class="journal-felder">
+                      <div class="journal-raster">
                         <label class="journal-feld">
                           <span class="journal-feld__label">Mit diesem Satz fange ich an</span>
-                          <textarea rows="2" data-feld="f029" name="f029" />
+                          <span class="journal-feld__hilfe"></span>
+                          <textarea rows="2" data-feld="f029" />
                         </label>
                         {[
                           ['f030', 'In 12 Monaten', 'Was ist sichtbar anders?'],
                           ['f031', 'In 6 Monaten', 'Was muss bis hierhin geschehen sein?'],
                           ['f032', 'Die nächsten vier Wochen', 'Was kann jetzt schon beginnen?'],
                         ].map(([id, wann, frage]) => (
-                          <label class="journal-feld journal-feld--etappe">
+                          <label class="journal-feld">
                             <span class="journal-feld__label">{wann}</span>
                             <span class="journal-feld__hilfe">{frage}</span>
-                            <textarea rows="3" data-feld={id} name={id} />
+                            <textarea rows="3" data-feld={id} />
                           </label>
                         ))}
                       </div>
                     );
                   if (b.art === 'wenndann')
                     return (
-                      <div class="journal-felder">
+                      <div class="journal-zeilen">
                         {[1, 2].map((n) => (
-                          <div class="journal-wenndann">
+                          <div class="journal-zeile journal-wenndann">
                             <span class="journal-wenndann__nr">{n}</span>
-                            <label class="journal-feld">
-                              <span class="journal-feld__label">Wenn</span>
-                              <textarea rows="2" data-feld={`f0${39 + n * 2}`} name={`f0${39 + n * 2}`} />
-                            </label>
-                            <label class="journal-feld">
-                              <span class="journal-feld__label">dann</span>
-                              <textarea rows="2" data-feld={`f0${40 + n * 2}`} name={`f0${40 + n * 2}`} />
-                            </label>
+                            <div class="journal-raster journal-raster--2">
+                              <label class="journal-feld">
+                                <span class="journal-feld__label">Wenn</span>
+                                <span class="journal-feld__hilfe"></span>
+                                <textarea rows="2" data-feld={`f0${39 + n * 2}`} />
+                              </label>
+                              <label class="journal-feld">
+                                <span class="journal-feld__label">dann</span>
+                                <span class="journal-feld__hilfe"></span>
+                                <textarea rows="2" data-feld={`f0${40 + n * 2}`} />
+                              </label>
+                            </div>
                           </div>
                         ))}
                       </div>
@@ -253,64 +307,75 @@ const ringRadius = (n: number) => rad.innen + ((rad.aussen - rad.innen) * n) / 1
                   if (b.art === 'kompass')
                     return (
                       <div class="journal-kompass">
-                        <div class="journal-kompass__aktion nur-bildschirm">
+                        <div class="journal-kompass__aktion">
                           <button type="button" class="button button--hell button--klein" data-kompass-uebernehmen>{ui.kompassUebernehmen}</button>
                           <p class="journal-feld__hilfe">{ui.kompassHinweis}</p>
                         </div>
-                        <div class="journal-felder journal-felder--2">
-                          <fieldset class="journal-gruppe">
-                            <legend>Meine drei wichtigsten Werte</legend>
-                            {['f047', 'f049', 'f051'].map((id, i) => <input type="text" data-feld={id} name={id} aria-label={`Wert ${i + 1}`} autocomplete="off" />)}
-                          </fieldset>
-                          <fieldset class="journal-gruppe">
-                            <legend>Mein Lebensgefühl im neuen Jahr</legend>
-                            {['f048', 'f050', 'f052'].map((id, i) => <input type="text" data-feld={id} name={id} aria-label={`Gefühl ${i + 1}`} autocomplete="off" />)}
-                          </fieldset>
-                        </div>
-                        <fieldset class="journal-gruppe">
-                          <legend>Die Person, die ich sein will · meine drei Sätze</legend>
-                          {['f053', 'f054', 'f055'].map((id, i) => (
-                            <div class="journal-nummernfeld">
-                              <span>{i + 1}</span>
-                              <textarea rows="2" data-feld={id} name={id} aria-label={`Satz ${i + 1}`} />
+                        <div class="journal-raster journal-raster--2">
+                          {kompassBloecke.map((k) => (
+                            <div class="journal-feld">
+                              <span class="journal-feld__label">{k.titel}</span>
+                              <span class="journal-feld__hilfe">{k.quelle}</span>
+                              <span class="journal-stapel">
+                                {k.ids.map((id, i) => <input type="text" data-feld={id} aria-label={`${k.titel}, ${i + 1}`} autocomplete="off" />)}
+                              </span>
                             </div>
                           ))}
-                        </fieldset>
-                        <div class="journal-felder journal-felder--2">
+                        </div>
+                        <div class="journal-raster">
+                          <div class="journal-feld">
+                            <span class="journal-feld__label">Die Person, die ich sein will · meine drei Sätze</span>
+                            <span class="journal-feld__hilfe">{ui.kompassQuelle.saetze}</span>
+                            <span class="journal-stapel">
+                              {['f053', 'f054', 'f055'].map((id, i) => (
+                                <span class="journal-nummer"><span aria-hidden="true">{i + 1}</span><textarea rows="2" data-feld={id} aria-label={`Satz ${i + 1}`} /></span>
+                              ))}
+                            </span>
+                          </div>
+                        </div>
+                        <div class="journal-raster journal-raster--2">
                           <label class="journal-feld">
-                            <span class="journal-feld__label">Meine wichtigste Richtung</span>
-                            <textarea rows="3" data-feld="f056" name="f056" />
+                            <span class="journal-feld__label">Damit fange ich an</span>
+                            <span class="journal-feld__hilfe">{ui.kompassQuelle.anfang}</span>
+                            <textarea rows="3" data-feld="f056" />
                           </label>
                           <label class="journal-feld">
                             <span class="journal-feld__label">Darauf kann ich mich verlassen</span>
-                            <textarea rows="3" data-feld="f057" name="f057" />
+                            <span class="journal-feld__hilfe">{ui.kompassQuelle.verlassen}</span>
+                            <textarea rows="3" data-feld="f057" />
+                          </label>
+                          <label class="journal-feld">
+                            <span class="journal-feld__label">Wenn es hakt: Wenn</span>
+                            <span class="journal-feld__hilfe">{ui.kompassQuelle.hakt}</span>
+                            <textarea rows="2" data-feld="f058" />
+                          </label>
+                          <label class="journal-feld">
+                            <span class="journal-feld__label">dann</span>
+                            <span class="journal-feld__hilfe">&nbsp;</span>
+                            <textarea rows="2" data-feld="f059" />
                           </label>
                         </div>
-                        <fieldset class="journal-gruppe">
-                          <legend>Wenn es hakt</legend>
-                          <div class="journal-wenndann journal-wenndann--ohne-nr">
-                            <label class="journal-feld">
-                              <span class="journal-feld__label">Wenn</span>
-                              <textarea rows="2" data-feld="f058" name="f058" />
-                            </label>
-                            <label class="journal-feld">
-                              <span class="journal-feld__label">dann</span>
-                              <textarea rows="2" data-feld="f059" name="f059" />
-                            </label>
-                          </div>
-                        </fieldset>
-                        <label class="journal-feld journal-fazit">
-                          <span class="journal-feld__label">Mein Leitsatz</span>
-                          <textarea rows="2" data-feld="f060" name="f060" />
-                        </label>
+                        <div class="journal-raster journal-fazit">
+                          <label class="journal-feld">
+                            <span class="journal-feld__label">Mein Leitsatz</span>
+                            <span class="journal-feld__hilfe">{ui.kompassQuelle.leitsatz}</span>
+                            <textarea rows="2" data-feld="f060" />
+                          </label>
+                        </div>
                       </div>
                     );
                   if (b.art === 'monatsfragen')
+                    return <ol class="journal-monatsfragen">{monatsfragen.map((m) => <li>{m}</li>)}</ol>;
+                  if (b.art === 'kalender')
                     return (
-                      <div>
-                        <ol class="journal-monatsfragen">{monatsfragen.map((m) => <li>{m}</li>)}</ol>
+                      <div class="journal-bezug">
+                        <p class="journal-klein">Vorschlag für den Kalendereintrag</p>
+                        <p class="journal-kalender__titel">„{ui.kalenderTitel}“</p>
+                        <p>{ui.kalenderWarum}</p>
+                        <button type="button" class="button button--klein" data-kalender>{ui.kalenderKnopf}</button>
+                        <p class="journal-feld__hilfe">{ui.kalenderHinweis}</p>
                         <label class="journal-haken">
-                          <input type="checkbox" data-feld="termine" name="termine" />
+                          <input type="checkbox" data-feld="termine" />
                           <span>{ui.termine}</span>
                         </label>
                       </div>
@@ -321,23 +386,25 @@ const ringRadius = (n: number) => rad.innen + ((rad.aussen - rad.innen) * n) / 1
                         {selbstcheck.map((c) => (
                           <fieldset class="journal-check">
                             <legend>
-                              <span class="journal-check__titel">{c.titel}</span>
-                              {c.satz}
+                              <span class="journal-klein">{c.titel}</span>
+                              <span class="journal-check__satz">{c.satz}</span>
                             </legend>
-                            <div class="journal-check__skala">
+                            <div class="journal-check__reihe">
                               <span class="journal-check__ende" aria-hidden="true">trifft kaum zu</span>
-                              {[1, 2, 3, 4, 5].map((n) => (
-                                <label>
-                                  <input type="radio" name={c.id} value={n} data-feld={c.id} aria-label={`${n}${n === 1 ? ', trifft kaum zu' : n === 5 ? ', trifft voll zu' : ''}`} />
-                                  <span aria-hidden="true">{n}</span>
-                                </label>
-                              ))}
+                              <div class="journal-knoepfe journal-knoepfe--5">
+                                {[1, 2, 3, 4, 5].map((n) => (
+                                  <label>
+                                    <input type="radio" name={c.id} value={n} data-feld={c.id} aria-label={`${n}${n === 1 ? ', trifft kaum zu' : n === 5 ? ', trifft voll zu' : ''}`} />
+                                    <span aria-hidden="true">{n}</span>
+                                  </label>
+                                ))}
+                              </div>
                               <span class="journal-check__ende" aria-hidden="true">trifft voll zu</span>
                             </div>
                           </fieldset>
                         ))}
                         <div class="journal-merke journal-auswertung">
-                          <p class="journal-zweck__titel">So liest du dein Ergebnis</p>
+                          <p class="journal-klein">So liest du dein Ergebnis</p>
                           {auswertung.map((a) => <p set:html={fett(a)} />)}
                         </div>
                       </div>
@@ -351,7 +418,7 @@ const ringRadius = (n: number) => rad.innen + ((rad.aussen - rad.innen) * n) / 1
       ))
     }
 
-    <section class="journal-abschnitt journal-schluss nur-bildschirm" aria-labelledby="schluss-titel">
+    <section class="journal-abschnitt journal-schluss" aria-labelledby="schluss-titel">
       <div class="container journal-schmal">
         <h2 class="journal-h2" id="schluss-titel">{ui.schlussTitel}</h2>
         <p>{ui.schlussText}</p>
@@ -385,11 +452,158 @@ const ringRadius = (n: number) => rad.innen + ((rad.aussen - rad.innen) * n) / 1
 
     <p class="journal-status" data-status role="status" aria-live="polite"></p>
   </div>
+
+  {/* Druckfassung: nur beim Drucken sichtbar, wird aus den Antworten gefüllt */}
+  <div class="ausdruck" data-ausdruck aria-hidden="true">
+    <section class="a-deckblatt">
+      <img src="/marke/wortmarke.svg" alt="" class="a-marke" />
+      <p class="a-label">{kopf.label}</p>
+      <h1 class="a-titel">Wer will ich<br />in 12 Monaten <em>sein?</em></h1>
+      <p class="a-datum">{ui.ausdruckDatum} <span data-a-datum></span></p>
+      <div class="a-rad-block">
+        <p class="a-label a-rad-titel">1.1 · Dein Lebensrad heute</p>
+        <svg class="rad rad--druck" viewBox="-200 -150 400 300">
+          {lebensradBereiche.map((bereich) => <path data-rad-feld={bereich.id} d="" />)}
+          {Array.from({ length: 10 }, (_, n) => <circle r={ring(n + 1)} class:list={['rad__ring', (n === 4 || n === 9) && 'rad__ring--stark']} />)}
+          {speichen.map(([x, y]) => <line x1="0" y1="0" x2={x} y2={y} class="rad__speiche" />)}
+          {beschriftung.map((l) => <text x={l.x} y={l.y} text-anchor={l.anker} class="rad__name">{l.name}</text>)}
+        </svg>
+        <ul class="a-legende">
+          {lebensradBereiche.map((bereich, i) => (
+            <li style={`--farbe:${radFarben[i]}`} data-a-wert={`lebensrad_${bereich.id}`}>
+              <span class="a-legende__punkt"></span><span>{bereich.name}</span><span class="a-legende__wert" data-a-text></span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="a-seite a-kompass">
+      <p class="a-label">Teil 5 · Kompass-Seite</p>
+      <h2 class="a-h2">Mein Kompass für das neue Jahr</h2>
+      <div class="a-raster a-raster--2">
+        {kompassBloecke.map((k) => (
+          <div class="a-feld" data-a-liste={k.ids.join(',')}>
+            <p class="a-feld__label">{k.titel}</p>
+            <ul class="a-punkte" data-a-text></ul>
+          </div>
+        ))}
+      </div>
+      <div class="a-feld" data-a-liste="f053,f054,f055">
+        <p class="a-feld__label">Die Person, die ich sein will · meine drei Sätze</p>
+        <ol class="a-nummern" data-a-text></ol>
+      </div>
+      <div class="a-raster a-raster--2">
+        <div class="a-feld" data-a="f056"><p class="a-feld__label">Damit fange ich an</p><p class="a-feld__text" data-a-text></p></div>
+        <div class="a-feld" data-a="f057"><p class="a-feld__label">Darauf kann ich mich verlassen</p><p class="a-feld__text" data-a-text></p></div>
+      </div>
+      <div class="a-feld a-wenndann" data-a-paar="f058,f059">
+        <p class="a-feld__label">Wenn es hakt</p>
+        <p class="a-feld__text"><strong>Wenn</strong> <span data-a-teil="f058"></span> <strong>dann</strong> <span data-a-teil="f059"></span></p>
+      </div>
+      <div class="a-feld a-leitsatz" data-a="f060"><p class="a-feld__label">Mein Leitsatz</p><p class="a-feld__text" data-a-text></p></div>
+    </section>
+
+    {
+      teile.filter((t) => t.nr !== 5).map((t) => (
+        <section class="a-seite a-teil">
+          <p class="a-label">Teil {t.nr} · {t.kopf.replace(/ · rund .*$/, '')}</p>
+          <h2 class="a-h2"><span class="a-nr">{t.nr}</span> {t.titel}</h2>
+          {t.uebungen.map((u) => (
+            <div class="a-uebung">
+              <h3 class="a-h3"><span class="a-nr">{u.nr}</span> {u.titel}</h3>
+              {u.bloecke.map((b) => {
+                if (b.art === 'felder' || b.art === 'fazit') {
+                  const felder: Feld[] = b.art === 'felder' ? b.felder : [b.feld];
+                  return (
+                    <div class:list={['a-raster', b.art === 'felder' && b.spalten && `a-raster--${b.spalten}`]}>
+                      {felder.map((f) => (
+                        <div class:list={['a-feld', b.art === 'fazit' && 'a-fazit']} data-a={f.id} data-a-anfang={f.satzanfang ?? ''}>
+                          <p class="a-feld__label">{f.label}</p>
+                          <p class="a-feld__text" data-a-text></p>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                }
+                if (b.art === 'gefuehle')
+                  return (
+                    <div class="a-raster">
+                      {[0, 1, 2].map((i) => (
+                        <div class="a-feld a-gefuehl" data-a-paar={`${feldNr(12, i)},${feldNr(13, i)}`}>
+                          <p class="a-feld__text"><strong data-a-teil={feldNr(12, i)}></strong><span class="a-trenner"> · </span><span data-a-teil={feldNr(13, i)}></span></p>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                if (b.art === 'whotobe')
+                  return (
+                    <div class="a-saetze">
+                      {whoToBeSaetze.map((_, i) => (
+                        <div class="a-satz" data-a-paar={`${feldNr(18, i)},${feldNr(19, i)}`}>
+                          <span class="a-satz__marke" data-a-marke={`wahl${i}`}></span>
+                          <p class="a-feld__text">{i === 3 ? '' : `${satzVon(i)} `}<span data-a-teil={feldNr(18, i)}></span></p>
+                          <span class="a-satz__wert" data-a-teil={feldNr(19, i)}></span>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                if (b.art === 'rueckwaerts')
+                  return (
+                    <div class="a-raster">
+                      {[
+                        ['f029', 'Mit diesem Satz fange ich an'],
+                        ['f030', 'In 12 Monaten · Was ist sichtbar anders?'],
+                        ['f031', 'In 6 Monaten · Was muss bis hierhin geschehen sein?'],
+                        ['f032', 'Die nächsten vier Wochen · Was kann jetzt schon beginnen?'],
+                      ].map(([id, label]) => (
+                        <div class="a-feld" data-a={id}><p class="a-feld__label">{label}</p><p class="a-feld__text" data-a-text></p></div>
+                      ))}
+                    </div>
+                  );
+                if (b.art === 'wenndann')
+                  return (
+                    <div class="a-raster">
+                      {[1, 2].map((n) => (
+                        <div class="a-feld a-wenndann" data-a-paar={`f0${39 + n * 2},f0${40 + n * 2}`}>
+                          <p class="a-feld__label">Wenn-dann-Plan {n}</p>
+                          <p class="a-feld__text"><strong>Wenn</strong> <span data-a-teil={`f0${39 + n * 2}`}></span> <strong>dann</strong> <span data-a-teil={`f0${40 + n * 2}`}></span></p>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                if (b.art === 'kalender')
+                  return (
+                    <div class="a-feld" data-a="termine" data-a-haken>
+                      <p class="a-feld__text">✓ {ui.termine}</p>
+                    </div>
+                  );
+                if (b.art === 'selbstcheck')
+                  return (
+                    <div class="a-check">
+                      {selbstcheck.map((c) => (
+                        <div class="a-check__zeile" data-a={c.id} data-a-skala>
+                          <p><span class="a-feld__label">{c.titel}</span>{c.satz}</p>
+                          <span class="a-check__punkte">{[1, 2, 3, 4, 5].map((n) => <span data-n={n}>{n}</span>)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                return null;
+              })}
+            </div>
+          ))}
+        </section>
+      ))
+    }
+    <p class="a-fuss">Life&amp;Lemons · lifeandlemons.de</p>
+  </div>
 </Base>
 
-<script define:vars={{ ui, bereiche: lebensradBereiche.map((b) => b.id), anfaenge: whoToBeSaetze, rad }}>
+<script define:vars={{ ui, bereiche: lebensradBereiche.map((b) => b.id), anfaenge: whoToBeSaetze, R, START, farben: radFarben }}>
   const SCHLUESSEL = 'lal-journal';
   const wurzel = document.querySelector('[data-journal]');
+  const ausdruck = document.querySelector('[data-ausdruck]');
   let werte = {};
   let speichernMoeglich = true;
 
@@ -402,15 +616,12 @@ const ringRadius = (n: number) => rad.innen + ((rad.aussen - rad.innen) * n) / 1
     wurzel.querySelector('[data-speicher-fehler]').hidden = false;
   }
 
-  const felder = () => wurzel.querySelectorAll('[data-feld]');
   const status = wurzel.querySelector('[data-status]');
   let statusUhr;
-
   function sichern() {
     if (!speichernMoeglich) return;
     try {
       localStorage.setItem(SCHLUESSEL, JSON.stringify({ v: 1, geaendert: new Date().toISOString(), werte }));
-      // Kurz zeigen, sobald eine Pause beim Schreiben entsteht, nicht bei jedem Buchstaben
       clearTimeout(statusUhr);
       status.classList.remove('ist-sichtbar');
       statusUhr = setTimeout(() => {
@@ -424,154 +635,244 @@ const ringRadius = (n: number) => rad.innen + ((rad.aussen - rad.innen) * n) / 1
     }
   }
 
-  /** Textfelder wachsen mit dem Text; die Kopie darunter erscheint nur im Druck */
-  function anpassen(feld) {
-    if (feld.tagName === 'TEXTAREA') {
-      feld.style.height = 'auto';
-      feld.style.height = feld.scrollHeight + 2 + 'px';
-    }
-    if (feld.type === 'text' || feld.tagName === 'TEXTAREA') {
-      let kopie = feld.nextElementSibling;
-      if (!kopie || !kopie.classList.contains('journal-druck')) {
-        kopie = document.createElement('span');
-        kopie.className = 'journal-druck';
-        kopie.setAttribute('aria-hidden', 'true');
-        feld.after(kopie);
-      }
-      kopie.textContent = feld.value;
-    }
+  const w = (id) => (werte[id] || '').trim();
+  function wachsen(feld) {
+    if (feld.tagName !== 'TEXTAREA') return;
+    feld.style.height = 'auto';
+    feld.style.height = feld.scrollHeight + 2 + 'px';
   }
-
   function wertLesen(feld) {
     if (feld.type === 'radio') return wurzel.querySelector(`[name="${feld.name}"]:checked`)?.value || '';
     if (feld.type === 'checkbox') return feld.checked ? '1' : '';
     return feld.value;
   }
 
+  /** Lebensrad in allen Rädern der Seite (Bildschirm und Druck), Farben wie in der App */
   function radZeichnen() {
+    const g = (x) => (x * Math.PI) / 180;
     bereiche.forEach((id, i) => {
-      const pfad = wurzel.querySelector(`[data-rad-feld="${id}"]`);
       const wert = Number(werte['lebensrad_' + id] || 0);
       const anzeige = wurzel.querySelector(`[data-skala-wert="lebensrad_${id}"]`);
       if (anzeige) anzeige.textContent = wert ? String(wert) : ui.lebensradOffen;
-      if (!pfad) return;
-      if (!wert) return pfad.setAttribute('d', '');
-      const r = rad.innen + ((rad.aussen - rad.innen) * wert) / 10;
-      const a1 = ((-90 + i * 40) * Math.PI) / 180;
-      const a2 = ((-90 + (i + 1) * 40) * Math.PI) / 180;
-      const m = rad.mitte;
-      const p = (w, rr) => `${(m + rr * Math.cos(w)).toFixed(1)} ${(m + rr * Math.sin(w)).toFixed(1)}`;
-      pfad.setAttribute('d', `M ${m} ${m} L ${p(a1, r)} A ${r} ${r} 0 0 1 ${p(a2, r)} Z`);
+      document.querySelectorAll(`[data-rad-feld="${id}"]`).forEach((pfad) => {
+        if (!wert) return pfad.setAttribute('d', '');
+        const r = R.innen + ((R.aussen - R.innen) * wert) / 10;
+        const a1 = g(START + i * 40), a2 = g(START + (i + 1) * 40);
+        const p = (a) => `${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}`;
+        pfad.setAttribute('d', `M 0 0 L ${p(a1)} A ${r} ${r} 0 0 1 ${p(a2)} Z`);
+        pfad.setAttribute('fill', farben[i]);
+      });
     });
   }
 
   function standZeigen() {
     wurzel.querySelectorAll('[data-teil]').forEach((teil) => {
-      const begonnen = [...teil.querySelectorAll('[data-feld]')].some((f) => (werte[f.dataset.feld] || '') !== '');
-      const marke = wurzel.querySelector(`[data-teil-stand="${teil.dataset.teil}"]`);
-      if (marke) marke.classList.toggle('ist-begonnen', begonnen);
+      const begonnen = [...teil.querySelectorAll('[data-feld]')].some((f) => w(f.dataset.feld) !== '');
+      wurzel.querySelector(`[data-teil-stand="${teil.dataset.teil}"]`)?.classList.toggle('ist-begonnen', begonnen);
     });
   }
 
+  /** Vollständiger Satz aus Übung 2.3 */
+  const satz = (i) => {
+    const text = w('f0' + (18 + i * 2));
+    if (!text) return '';
+    return i === 3 ? text : anfaenge[i].replace(/\s*…$/, '') + ' ' + text;
+  };
+  const wichtigsteSaetze = () => {
+    const markiert = [0, 1, 2, 3, 4].filter((i) => werte['wahl' + i] === '1' && satz(i));
+    return (markiert.length ? markiert : [0, 1, 2, 3, 4].filter((i) => satz(i))).slice(0, 3);
+  };
+
+  /** Bezüge auf frühere Übungen und Auswahl der Sätze in 3.1 */
+  function bezuegeZeigen() {
+    wurzel.querySelectorAll('[data-bezug]').forEach((dd) => {
+      const text = w(dd.dataset.bezug);
+      dd.textContent = text || dd.dataset.leerText;
+      dd.classList.toggle('ist-leer', !text);
+    });
+    const liste = wurzel.querySelector('[data-satzwahl-liste]');
+    if (!liste) return;
+    const reihe = wichtigsteSaetze();
+    liste.replaceChildren(
+      ...reihe.map((i) => {
+        const knopf = document.createElement('button');
+        knopf.type = 'button';
+        knopf.className = 'journal-satzwahl__satz';
+        knopf.textContent = satz(i);
+        knopf.addEventListener('click', () => {
+          const ziel = wurzel.querySelector('[data-feld="f029"]');
+          ziel.value = satz(i);
+          geaendert(ziel);
+          ziel.focus();
+        });
+        return knopf;
+      }),
+    );
+    wurzel.querySelector('[data-satzwahl-leer]').hidden = reihe.length > 0;
+    wurzel.querySelector('[data-satzwahl-hinweis]').hidden = reihe.length === 0;
+  }
+
+  function geaendert(feld) {
+    werte[feld.dataset.feld] = wertLesen(feld);
+    wachsen(feld);
+    if (feld.dataset.feld.startsWith('lebensrad_')) radZeichnen();
+    standZeigen();
+    if (!feld.closest('[data-satzwahl]')) bezuegeZeigen();
+    sichern();
+  }
+
   // Gespeicherte Antworten eintragen
-  felder().forEach((feld) => {
-    const w = werte[feld.dataset.feld];
-    if (w !== undefined) {
-      if (feld.type === 'radio') feld.checked = feld.value === w;
-      else if (feld.type === 'checkbox') feld.checked = w === '1';
-      else feld.value = w;
+  wurzel.querySelectorAll('[data-feld]').forEach((feld) => {
+    const v = werte[feld.dataset.feld];
+    if (v !== undefined) {
+      if (feld.type === 'radio') feld.checked = feld.value === v;
+      else if (feld.type === 'checkbox') feld.checked = v === '1';
+      else feld.value = v;
     }
-    anpassen(feld);
+    wachsen(feld);
   });
   radZeichnen();
   standZeigen();
+  bezuegeZeigen();
 
-  wurzel.addEventListener('input', (e) => {
-    const feld = e.target.closest('[data-feld]');
-    if (!feld) return;
-    werte[feld.dataset.feld] = wertLesen(feld);
-    anpassen(feld);
-    if (feld.name.startsWith('lebensrad_')) radZeichnen();
-    standZeigen();
-    sichern();
-  });
-  wurzel.addEventListener('change', (e) => {
-    const feld = e.target.closest('input[type="radio"], input[type="checkbox"]');
-    if (feld) feld.dispatchEvent(new Event('input', { bubbles: true }));
-  });
-  window.addEventListener('resize', () => wurzel.querySelectorAll('textarea').forEach(anpassen));
+  wurzel.addEventListener('input', (e) => { const f = e.target.closest('[data-feld]'); if (f) geaendert(f); });
+  wurzel.addEventListener('change', (e) => { const f = e.target.closest('input[type="radio"], input[type="checkbox"]'); if (f) geaendert(f); });
+  window.addEventListener('resize', () => wurzel.querySelectorAll('textarea').forEach(wachsen));
 
   // Kurzweg
   const schalter = wurzel.querySelector('[data-kurzweg-schalter]');
   try { schalter.checked = localStorage.getItem(SCHLUESSEL + '-kurzweg') === '1'; } catch {}
-  const kurzwegZeigen = () => {
+  const kurzweg = () => {
     wurzel.classList.toggle('nur-kurzweg', schalter.checked);
     try { localStorage.setItem(SCHLUESSEL + '-kurzweg', schalter.checked ? '1' : '0'); } catch {}
   };
-  schalter.addEventListener('change', kurzwegZeigen);
-  kurzwegZeigen();
+  schalter.addEventListener('change', kurzweg);
+  kurzweg();
 
   // Kompass: Antworten aus den Teilen 2 bis 4 in leere Felder übernehmen
-  const satz = (i) => {
-    const text = (werte['f0' + (18 + i * 2)] || '').trim();
-    if (!text) return '';
-    if (i === 3) return text;
-    return anfaenge[i].replace(/\s*…$/, '') + ' ' + text;
-  };
-  const wertHinter = (i) => (i === undefined ? '' : werte['f0' + (19 + i * 2)] || '');
   wurzel.querySelector('[data-kompass-uebernehmen]').addEventListener('click', () => {
-    const markiert = [0, 1, 2, 3, 4].filter((i) => werte['wahl' + i] === '1');
-    const reihe = (markiert.length ? markiert : [0, 1, 2, 3, 4]).filter((i) => satz(i) || werte['f0' + (19 + i * 2)]).slice(0, 3);
+    const reihe = wichtigsteSaetze();
+    const wert = (n) => (reihe[n] === undefined ? '' : w('f0' + (19 + reihe[n] * 2)));
     const vorschlag = {
-      f047: wertHinter(reihe[0]), f049: wertHinter(reihe[1]), f051: wertHinter(reihe[2]),
-      f048: werte.f012, f050: werte.f014, f052: werte.f016,
+      f047: wert(0), f049: wert(1), f051: wert(2),
+      f048: w('f012'), f050: w('f014'), f052: w('f016'),
       f053: reihe[0] !== undefined ? satz(reihe[0]) : '', f054: reihe[1] !== undefined ? satz(reihe[1]) : '', f055: reihe[2] !== undefined ? satz(reihe[2]) : '',
-      f056: werte.f029, f057: werte.f038 ? 'Am meisten trägt mich ' + werte.f038 : '',
-      f058: werte.f041, f059: werte.f042,
-      f060: werte.f028 ? 'In 12 Monaten bin ich vor allem jemand, der ' + werte.f028 : '',
+      f056: w('f029'), f057: w('f038') ? 'Am meisten verlassen kann ich mich auf ' + w('f038') : '',
+      f058: w('f041'), f059: w('f042'),
+      f060: w('f028') ? 'In 12 Monaten bin ich vor allem jemand, der ' + w('f028') : '',
     };
-    Object.entries(vorschlag).forEach(([id, wert]) => {
+    Object.entries(vorschlag).forEach(([id, v]) => {
       const feld = wurzel.querySelector(`[data-feld="${id}"]`);
-      if (feld && !feld.value.trim() && wert) {
-        feld.value = wert;
-        werte[id] = wert;
-        anpassen(feld);
-      }
+      if (feld && !feld.value.trim() && v) { feld.value = v; werte[id] = v; wachsen(feld); }
     });
     standZeigen();
     sichern();
   });
 
-  // Als PDF sichern
-  wurzel.querySelector('[data-pdf]').addEventListener('click', () => {
-    wurzel.querySelectorAll('[data-feld]').forEach(anpassen);
-    window.print();
+  // Kalender: zwölf Termine am letzten Sonntag jedes Monats, die Datei entsteht auf dem Gerät
+  wurzel.querySelector('[data-kalender]').addEventListener('click', () => {
+    const heute = new Date();
+    const letzterSonntag = (jahr, monat) => { const d = new Date(jahr, monat + 1, 0); d.setDate(d.getDate() - d.getDay()); return d; };
+    let erster = letzterSonntag(heute.getFullYear(), heute.getMonth());
+    erster.setHours(19);
+    if (erster <= heute) erster = letzterSonntag(heute.getFullYear(), heute.getMonth() + 1);
+    const z = (n) => String(n).padStart(2, '0');
+    const tag = `${erster.getFullYear()}${z(erster.getMonth() + 1)}${z(erster.getDate())}`;
+    const jetzt = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    const text = (t) => t.replace(/[,;]/g, (m) => '\\' + m);
+    const ics = [
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Life&Lemons//Journal//DE', 'CALSCALE:GREGORIAN',
+      'BEGIN:VEVENT', `UID:kompass-${jetzt}-${Math.random().toString(36).slice(2)}@lifeandlemons.de`, `DTSTAMP:${jetzt}`,
+      `DTSTART:${tag}T190000`, `DTEND:${tag}T191500`, 'RRULE:FREQ=MONTHLY;BYDAY=-1SU;COUNT=12',
+      `SUMMARY:${text(ui.kalenderTitel)}`, `DESCRIPTION:${text(ui.kalenderNotiz)}`,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-PT10M', `DESCRIPTION:${text(ui.kalenderTitel)}`, 'END:VALARM',
+      'END:VEVENT', 'END:VCALENDAR',
+    ].join('\r\n');
+    const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: 'kompass-termine.ics' });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
   });
+
+  /** Druckfassung aus den Antworten füllen; leere Felder, Übungen und Teile entfallen */
+  function ausdruckFuellen() {
+    radZeichnen();
+    ausdruck.querySelector('[data-a-datum]').textContent = new Date().toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+    ausdruck.querySelectorAll('[data-a]').forEach((el) => {
+      let text = w(el.dataset.a);
+      if (el.hasAttribute('data-a-haken')) text = text === '1' ? '1' : '';
+      if (el.hasAttribute('data-a-skala')) {
+        el.querySelectorAll('[data-n]').forEach((p) => p.classList.toggle('ist-an', Number(p.dataset.n) === Number(text)));
+      } else {
+        const ziel = el.querySelector('[data-a-text]');
+        const anfang = el.dataset.aAnfang;
+        if (ziel) ziel.textContent = text && anfang ? anfang.replace(/\s*…$/, '') + ' ' + text : text;
+      }
+      el.classList.toggle('leer', !text);
+    });
+    ausdruck.querySelectorAll('[data-a-paar]').forEach((el) => {
+      const ids = el.dataset.aPaar.split(',');
+      ids.forEach((id) => { const t = el.querySelector(`[data-a-teil="${id}"]`); if (t) t.textContent = w(id); });
+      const trenner = el.querySelector('.a-trenner');
+      if (trenner) trenner.hidden = !(w(ids[0]) && w(ids[1]));
+      const marke = el.querySelector('[data-a-marke]');
+      if (marke) marke.classList.toggle('ist-an', werte[marke.dataset.aMarke] === '1');
+      el.classList.toggle('leer', ids.every((id) => !w(id)));
+    });
+    ausdruck.querySelectorAll('[data-a-liste]').forEach((el) => {
+      const eintraege = el.dataset.aListe.split(',').map(w).filter(Boolean);
+      el.querySelector('[data-a-text]').replaceChildren(...eintraege.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
+      el.classList.toggle('leer', !eintraege.length);
+    });
+    ausdruck.querySelectorAll('[data-a-wert]').forEach((el) => {
+      el.querySelector('[data-a-text]').textContent = w(el.dataset.aWert) || '–';
+    });
+    ausdruck.querySelector('.a-rad-block').classList.toggle('leer', !bereiche.some((id) => w('lebensrad_' + id)));
+    // Gruppen ohne sichtbaren Inhalt entfallen, innen zuerst
+    [...ausdruck.querySelectorAll('.a-uebung'), ...ausdruck.querySelectorAll('.a-teil'), ausdruck.querySelector('.a-kompass')].forEach((gruppe) => {
+      const inhalt = gruppe.querySelector('.a-feld:not(.leer), .a-satz:not(.leer), .a-check__zeile:not(.leer)');
+      gruppe.classList.toggle('leer', !inhalt);
+    });
+  }
+
+  wurzel.querySelector('[data-pdf]').addEventListener('click', () => {
+    ausdruckFuellen();
+    const titel = document.title;
+    document.title = ui.ausdruckTitel;
+    window.print();
+    setTimeout(() => { document.title = titel; }, 500);
+  });
+  window.addEventListener('beforeprint', ausdruckFuellen);
 
   // Alles löschen
   wurzel.querySelector('[data-loeschen]').addEventListener('click', () => {
     if (!window.confirm(ui.loeschenFrage)) return;
     werte = {};
     try { localStorage.removeItem(SCHLUESSEL); } catch {}
-    felder().forEach((feld) => {
+    wurzel.querySelectorAll('[data-feld]').forEach((feld) => {
       if (feld.type === 'radio' || feld.type === 'checkbox') feld.checked = false;
       else feld.value = '';
-      anpassen(feld);
+      wachsen(feld);
     });
     radZeichnen();
     standZeigen();
+    bezuegeZeigen();
   });
 </script>
 
 <style>
+  /* ---------- Bildschirm ---------- */
   .journal { background: var(--kalk); }
-  .journal-schmal { max-width: 46rem; }
+  .journal-schmal { max-width: 48rem; }
   .journal-kopf { padding: clamp(40px, 8vw, 96px) 0 clamp(24px, 4vw, 40px); }
   .journal-kopf h1 { margin: 12px 0 16px; }
   .journal-abschnitt { padding: clamp(28px, 5vw, 56px) 0; border-top: 1px solid var(--linie); }
   .journal-h2 { font-family: var(--schrift-titel); font-size: clamp(1.6rem, 4.5vw, 2.3rem); line-height: 1.15; margin: 0 0 16px; }
-  .journal-h3 { font-family: var(--schrift-titel); font-size: 1.3rem; line-height: 1.25; margin: 40px 0 12px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+  .journal-h3 { font-family: var(--schrift-titel); font-size: 1.3rem; line-height: 1.25; margin: 44px 0 12px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
   .journal p { max-width: var(--breite-text); }
+  .journal-klein { display: block; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; color: var(--terrakotta-tief); margin: 0 0 8px; }
 
   .journal-speicher { margin-top: 28px; padding: 18px 20px; background: var(--papier-hell); border-radius: var(--rundung-klein); border: 1px solid var(--linie); font-size: 0.95rem; }
   .journal-speicher p { margin: 0; }
@@ -582,13 +883,12 @@ const ringRadius = (n: number) => rad.innen + ((rad.aussen - rad.innen) * n) / 1
   .journal-fragen dt { font-family: var(--schrift-titel); font-size: 1.1rem; margin-bottom: 4px; }
   .journal-fragen dd { margin: 0; }
   .journal-zweck { padding: 18px 20px; border: 1px solid var(--terrakotta-tief); border-radius: var(--rundung-klein); font-size: 0.95rem; }
-  .journal-zweck p { margin: 0 0 10px; }
+  .journal-zweck p:not(.journal-klein) { margin: 0 0 10px; }
   .journal-zweck p:last-child { margin-bottom: 0; }
-  .journal-zweck__titel { font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; color: var(--terrakotta-tief); }
 
   .zitrone { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--zitrone); margin-right: 6px; vertical-align: 0.05em; }
-  .journal-kurzweg-schalter { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-weight: 500; }
-  .journal-kurzweg-schalter input { width: 22px; height: 22px; accent-color: var(--tinte); }
+  .journal-haken { display: flex; gap: 12px; align-items: center; min-height: 44px; cursor: pointer; }
+  .journal-haken input { width: 22px; height: 22px; flex: none; accent-color: var(--tinte); }
   .journal-teilliste { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 8px; }
   .journal-teilliste a { display: grid; grid-template-columns: 36px 1fr 14px; gap: 12px; align-items: center; padding: 12px 14px; background: var(--papier-hell); border-radius: var(--rundung-klein); text-decoration: none; color: var(--tinte); border: 1px solid var(--linie); min-height: 44px; }
   .journal-teilliste a:hover, .journal-teilliste a:focus-visible { border-color: var(--tinte); }
@@ -598,111 +898,116 @@ const ringRadius = (n: number) => rad.innen + ((rad.aussen - rad.innen) * n) / 1
   .journal-teilliste__stand { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--linie); }
   .journal-teilliste__stand.ist-begonnen { background: var(--zitrone); border-color: var(--zitrone); }
 
-  .journal-teilkopf { font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; color: var(--terrakotta-tief); margin: 0 0 8px; }
   .journal-teiltitel { display: flex; gap: 14px; align-items: baseline; }
-  .journal-teilnr { color: var(--terrakotta); font-style: italic; }
+  .journal-teilnr, .journal-nr { color: var(--terrakotta); }
+  .journal-teilnr { font-style: italic; }
   .journal-einleitung { color: var(--tinte-hell); }
-  .journal-uebung__nr { color: var(--terrakotta); }
-  .journal-uebung__zeit { font-family: var(--schrift-text); font-size: 0.85rem; color: var(--text-gedaempft); }
+  .journal-zeit { font-family: var(--schrift-text); font-size: 0.85rem; color: var(--text-gedaempft); }
   .journal-kurzweg { font-family: var(--schrift-text); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; color: var(--terrakotta-tief); }
   .nur-kurzweg .journal-uebung:not([data-kurzweg]), .nur-kurzweg [data-ohne-kurzweg] { display: none; }
 
   .journal-gedanke { margin: 16px 0; padding: 18px 20px; background: var(--leinen); border-radius: var(--rundung-klein); font-family: var(--schrift-titel); font-style: italic; font-size: 1.08rem; }
   .journal-gedanke p { margin: 0; }
+  .journal p.journal-merke { max-width: none; }
   .journal-merke { padding: 14px 18px; background: var(--leinen); border-radius: var(--rundung-klein); font-size: 0.95rem; }
   .journal-weiter { font-style: italic; color: var(--text-gedaempft); }
   .journal-stichworte { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 20px; }
   .journal-stichworte li { padding: 6px 12px; border: 1px solid var(--linie); border-radius: 999px; font-size: 0.9rem; background: var(--papier-hell); }
 
-  .journal-felder { display: grid; gap: 16px; margin: 18px 0; }
+  /* Felder: Bezeichnung, Hinweis und Eingabe liegen in gemeinsamen Zeilen (subgrid), damit Kästen nebeneinander auf einer Höhe beginnen */
+  .journal-raster { display: grid; grid-template-columns: 1fr; column-gap: 16px; row-gap: 6px; margin: 18px 0; }
   @media (min-width: 640px) {
-    .journal-felder--2 { grid-template-columns: 1fr 1fr; }
-    .journal-felder--3 { grid-template-columns: repeat(3, 1fr); }
+    .journal-raster--2 { grid-template-columns: 1fr 1fr; }
+    .journal-raster--3 { grid-template-columns: repeat(3, 1fr); }
+    .journal-raster--gefuehl { grid-template-columns: 1fr 2fr; }
+    .journal-raster--satz { grid-template-columns: 2fr 1fr; }
   }
-  .journal-feld { display: flex; flex-direction: column; gap: 6px; }
-  .journal-feld__label { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; color: var(--terrakotta-tief); }
+  .journal-feld { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 6px; margin-bottom: 14px; }
+  .journal-feld__label { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; color: var(--terrakotta-tief); align-self: end; }
   .journal-feld__hilfe { font-size: 0.88rem; color: var(--text-gedaempft); margin: 0; }
-  .journal-feld__eingabe { display: flex; flex-direction: column; background: var(--papier-hell); border: 1px solid var(--linie); border-radius: var(--rundung-klein); }
+  .journal-feld > .journal-feld__hilfe:empty { min-height: 0; }
+  .journal-feld__eingabe { display: flex; flex-direction: column; background: var(--papier-hell); border: 1px solid var(--linie); border-radius: var(--rundung-klein); align-self: start; }
   .journal-feld__eingabe:focus-within { border-color: var(--tinte); box-shadow: 0 0 0 2px var(--zitrone); }
   .journal-feld__anfang { padding: 12px 14px 0; font-family: var(--schrift-titel); font-style: italic; }
   .journal textarea, .journal input[type='text'] {
-    width: 100%; font: inherit; font-size: 16px; line-height: 1.5; color: var(--tinte);
+    width: 100%; font: inherit; font-size: 16px; line-height: 1.5; color: var(--tinte); align-self: start;
     background: var(--papier-hell); border: 1px solid var(--linie); border-radius: var(--rundung-klein); padding: 12px 14px; resize: none; overflow: hidden; min-height: 48px;
   }
   .journal-feld__eingabe textarea, .journal-feld__eingabe input[type='text'] { border: 0; background: transparent; }
   .journal textarea:focus, .journal input[type='text']:focus { outline: none; border-color: var(--tinte); box-shadow: 0 0 0 2px var(--zitrone); }
   .journal-feld__eingabe textarea:focus, .journal-feld__eingabe input[type='text']:focus { box-shadow: none; }
-  .journal-fazit { margin: 24px 0 8px; padding: 16px; background: var(--leinen); border-radius: var(--rundung); }
-  .journal-fazit .journal-feld__label::before { content: ''; }
+  .journal-fazit { padding: 16px 16px 2px; background: var(--leinen); border-radius: var(--rundung); }
+  .journal-stapel { display: grid; gap: 8px; align-self: start; }
+  .journal-nummer { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; }
+  .journal-nummer > span { font-family: var(--schrift-titel); color: var(--terrakotta); padding-top: 12px; }
 
-  .journal-lebensrad { display: grid; gap: 20px; margin: 18px 0; }
-  .journal-rad { width: min(100%, 360px); margin: 0 auto; display: block; overflow: visible; }
-  .journal-rad__ring { fill: none; stroke: var(--linie); stroke-width: 0.8; }
-  .journal-rad__ring--mitte, .journal-rad__ring--aussen { stroke: var(--tinte); stroke-width: 1.1; }
-  .journal-rad__speiche { stroke: var(--tinte); stroke-width: 1; }
-  .journal-rad__fuellung { fill: var(--zitrone); opacity: 0.75; }
-  .journal-rad__name { font-family: var(--schrift-text); font-size: 10.5px; fill: var(--tinte); }
-  .journal-skalen { display: grid; gap: 10px; }
-  .journal-skala { border: 0; margin: 0; padding: 0; }
-  .journal-skala legend { display: flex; justify-content: space-between; width: 100%; font-weight: 600; margin-bottom: 6px; }
-  .journal-skala__wert { font-weight: 400; color: var(--text-gedaempft); font-size: 0.9rem; }
-  .journal-skala__knoepfe, .journal-check__skala { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
-  .journal-skala__knoepfe label, .journal-check__skala label { position: relative; display: block; }
-  .journal-skala__knoepfe input, .journal-check__skala input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-  .journal-skala__knoepfe span, .journal-check__skala label span {
-    display: flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid var(--linie); border-radius: 10px; background: var(--papier-hell); font-variant-numeric: tabular-nums; font-size: 0.95rem;
-  }
-  .journal-skala__knoepfe input:checked + span, .journal-check__skala input:checked + span { background: var(--tinte); color: var(--kalk); border-color: var(--tinte); }
-  .journal-skala__knoepfe input:focus-visible + span, .journal-check__skala input:focus-visible + span { box-shadow: 0 0 0 2px var(--zitrone); border-color: var(--tinte); }
-
-  .journal-tabelle { display: grid; gap: 14px; margin: 18px 0; }
-  .journal-tabelle__zeile { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--linie); border-radius: var(--rundung-klein); background: var(--kalk); }
-  .journal-tabelle__zeile--satz { grid-template-columns: 44px 1fr; }
-  .journal-tabelle__zeile--satz .journal-feld--wert { grid-column: 2; }
-  @media (min-width: 640px) {
-    .journal-tabelle__zeile--gefuehl { grid-template-columns: 1fr 2fr; }
-    .journal-tabelle__zeile--satz { grid-template-columns: 44px 2fr 1fr; }
-    .journal-tabelle__zeile--satz .journal-feld--wert { grid-column: auto; }
-  }
-  .journal-wahl { position: relative; width: 44px; height: 44px; align-self: start; margin-top: 20px; }
-  .journal-wahl input { appearance: none; -webkit-appearance: none; width: 30px; height: 30px; margin: 7px; border: 1.5px solid var(--tinte); border-radius: 50%; background: var(--papier-hell); cursor: pointer; }
+  .journal-zeilen { display: grid; gap: 12px; margin: 18px 0; }
+  .journal-zeile { padding: 14px 14px 0; border: 1px solid var(--linie); border-radius: var(--rundung-klein); margin: 0; }
+  .journal-satzzeile { display: grid; grid-template-columns: 44px 1fr; gap: 6px; }
+  .journal-satzzeile .journal-raster, .journal-wenndann .journal-raster { margin: 0; }
+  .journal-wahl { width: 44px; height: 44px; margin-top: 18px; display: grid; place-items: center; cursor: pointer; }
+  .journal-wahl input { appearance: none; -webkit-appearance: none; width: 28px; height: 28px; margin: 0; border: 1.5px solid var(--tinte); border-radius: 50%; background: var(--papier-hell); cursor: pointer; }
   .journal-wahl input:checked { background: var(--zitrone); box-shadow: inset 0 0 0 5px var(--papier-hell); }
   .journal-wahl input:focus-visible { outline: 2px solid var(--zitrone); outline-offset: 2px; }
+  .journal-wenndann { display: grid; grid-template-columns: 24px 1fr; gap: 8px; }
+  .journal-wenndann__nr { font-family: var(--schrift-titel); font-size: 1.4rem; color: var(--terrakotta); padding-top: 18px; }
 
-  .journal-wenndann { display: grid; grid-template-columns: 28px 1fr; gap: 10px; }
-  .journal-wenndann .journal-feld:last-child { grid-column: 2; }
-  .journal-wenndann--ohne-nr { grid-template-columns: 1fr; }
-  .journal-wenndann--ohne-nr .journal-feld:last-child { grid-column: auto; }
-  @media (min-width: 640px) {
-    .journal-wenndann { grid-template-columns: 28px 1fr 1fr; }
-    .journal-wenndann .journal-feld:last-child { grid-column: auto; }
-    .journal-wenndann--ohne-nr { grid-template-columns: 1fr 1fr; }
-  }
-  .journal-wenndann__nr { font-family: var(--schrift-titel); font-size: 1.4rem; color: var(--terrakotta); padding-top: 22px; }
+  .journal-bezug { margin: 16px 0; padding: 16px 18px; background: var(--papier-hell); border: 1px dashed var(--linie); border-radius: var(--rundung-klein); }
+  .journal-bezug dl { margin: 0; display: grid; gap: 10px; }
+  .journal-bezug dt { font-size: 0.85rem; color: var(--text-gedaempft); }
+  .journal-bezug dd { margin: 2px 0 0; white-space: pre-wrap; }
+  .journal-bezug dd.ist-leer { color: var(--text-gedaempft); font-style: italic; }
+  .journal-bezug .button { margin: 6px 0 8px; }
+  .journal-kalender__titel { font-family: var(--schrift-titel); font-size: 1.15rem; margin: 0 0 8px; }
+  .journal-satzwahl { display: grid; gap: 8px; margin-top: 8px; }
+  .journal-satzwahl :global(.journal-satzwahl__satz) { text-align: left; font: inherit; padding: 10px 14px; min-height: 44px; background: var(--kalk); border: 1px solid var(--linie); border-radius: var(--rundung-klein); cursor: pointer; color: var(--tinte); }
+  .journal-satzwahl :global(.journal-satzwahl__satz:hover), .journal-satzwahl :global(.journal-satzwahl__satz:focus-visible) { border-color: var(--tinte); }
 
-  .journal-kompass { display: grid; gap: 18px; margin-top: 8px; }
-  .journal-kompass__aktion { display: grid; gap: 6px; justify-items: start; }
-  .journal-gruppe { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
-  .journal-gruppe legend { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; color: var(--terrakotta-tief); margin-bottom: 6px; padding: 0; }
-  .journal-nummernfeld { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; }
-  .journal-nummernfeld > span { font-family: var(--schrift-titel); color: var(--terrakotta); padding-top: 12px; }
+  .journal-werte { margin: 16px 0; padding: 0 18px; background: var(--papier-hell); border: 1px solid var(--linie); border-radius: var(--rundung-klein); }
+  .journal-werte summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+  .journal-werte__gruppen { display: grid; gap: 14px; padding-bottom: 16px; }
+  @media (min-width: 640px) { .journal-werte__gruppen { grid-template-columns: 1fr 1fr; } }
+  .journal-werte__gruppe { font-family: var(--schrift-titel); font-weight: 600; margin: 0 0 6px; }
+  .journal-werte ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .journal-werte li { padding: 3px 10px; border-radius: 999px; background: var(--leinen); font-size: 0.85rem; }
 
+  /* Lebensrad */
+  .journal-lebensrad { display: grid; gap: 20px; margin: 18px 0; }
+  .rad { width: 100%; max-width: 520px; margin: 0 auto; display: block; }
+  .rad path { fill-opacity: 0.88; }
+  .rad__ring { fill: none; stroke: var(--linie); stroke-width: 0.7; }
+  .rad__ring--stark { stroke: var(--tinte); stroke-width: 1; }
+  .rad__speiche { stroke: var(--tinte); stroke-width: 0.9; }
+  .rad__name { font-family: var(--schrift-text); font-size: 12.5px; fill: var(--tinte); }
+  .journal-skalen { display: grid; gap: 14px 24px; }
+  @media (min-width: 720px) { .journal-skalen { grid-template-columns: 1fr 1fr; } }
+  .journal-skala { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .journal-skala legend { display: flex; justify-content: space-between; width: 100%; margin-bottom: 6px; padding: 0; }
+  .journal-skala__name { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+  .journal-skala__punkt { width: 12px; height: 12px; border-radius: 50%; background: var(--farbe); }
+  .journal-skala__wert { color: var(--text-gedaempft); font-size: 0.9rem; }
+  .journal-knoepfe { display: grid; gap: 4px; }
+  .journal-knoepfe--10 { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .journal-knoepfe--5 { grid-template-columns: repeat(5, minmax(40px, 56px)); }
+  .journal-knoepfe label { position: relative; display: block; }
+  .journal-knoepfe input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .journal-knoepfe span { display: flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid var(--linie); border-radius: 10px; background: var(--papier-hell); font-variant-numeric: tabular-nums; font-size: 0.95rem; }
+  .journal-skala .journal-knoepfe input:checked + span { background: var(--farbe); border-color: var(--farbe); color: #fff; font-weight: 700; }
+  .journal-check .journal-knoepfe input:checked + span { background: var(--tinte); border-color: var(--tinte); color: var(--kalk); }
+  .journal-knoepfe input:focus-visible + span { box-shadow: 0 0 0 2px var(--zitrone); border-color: var(--tinte); }
+
+  .journal-kompass { display: grid; gap: 4px; margin-top: 8px; }
+  .journal-kompass .journal-raster { margin: 8px 0; }
+  .journal-kompass__aktion { display: grid; gap: 6px; justify-items: start; margin-bottom: 8px; }
   .journal-monatsfragen { padding-left: 1.3em; display: grid; gap: 6px; }
-  .journal-haken { display: flex; gap: 12px; align-items: center; min-height: 44px; cursor: pointer; }
-  .journal-haken input { width: 22px; height: 22px; accent-color: var(--tinte); }
 
-  .journal-check { border: 0; padding: 14px 0; margin: 0; border-bottom: 1px solid var(--linie); }
+  .journal-check { border: 0; padding: 14px 0; margin: 0; border-bottom: 1px solid var(--linie); min-width: 0; }
   .journal-check legend { padding: 0; margin-bottom: 10px; }
-  .journal-check__titel { display: block; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; color: var(--terrakotta-tief); }
-  .journal-check__skala { grid-template-columns: auto repeat(5, minmax(40px, 56px)) auto; align-items: center; justify-content: start; gap: 6px; }
+  .journal-check__satz { display: block; }
+  .journal-check__reihe { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .journal-check__ende { font-size: 0.8rem; color: var(--text-gedaempft); }
-  @media (max-width: 480px) {
-    .journal-check__skala { grid-template-columns: repeat(5, 1fr); }
-    .journal-check__ende { display: none; }
-    .journal-check legend::after { content: '1 = trifft kaum zu · 5 = trifft voll zu'; display: block; font-size: 0.8rem; color: var(--text-gedaempft); margin-top: 4px; }
-  }
   .journal-auswertung { margin-top: 20px; }
-  .journal-auswertung p { margin: 0 0 8px; }
+  .journal-auswertung p:not(.journal-klein) { margin: 0 0 8px; }
 
   .journal-schluss .aktionen { margin: 18px 0 10px; }
   .journal-weiter-karte { margin: 32px 0; padding: 20px; background: var(--papier-hell); border: 1px solid var(--linie); border-radius: var(--rundung); }
@@ -717,26 +1022,71 @@ const ringRadius = (n: number) => rad.innen + ((rad.aussen - rad.innen) * n) / 1
   .journal-status.ist-sichtbar { opacity: 1; transform: none; }
   @media (prefers-reduced-motion: reduce) { .journal-status { transition: none; } }
 
-  :global(.journal-druck) { display: none; }
+  /* ---------- Druckfassung ---------- */
+  .ausdruck { display: none; }
 
   @media print {
-    @page { margin: 16mm 14mm; }
-    :global(body > *:not(main)), :global(.nur-bildschirm), .journal-speicher, .journal-status { display: none !important; }
-    :global(body), .journal { background: #fff !important; }
-    .journal-abschnitt { border-top: 0; padding: 10px 0; }
-    .journal-teil { break-before: page; }
-    .journal-uebung, .journal-feld, .journal-tabelle__zeile, .journal-check { break-inside: avoid; }
-    .nur-kurzweg .journal-uebung:not([data-kurzweg]), .nur-kurzweg [data-ohne-kurzweg] { display: block; }
-    .journal textarea, .journal input[type='text'], .journal-feld__eingabe textarea { display: none; }
-    :global(.journal-druck) { display: block; white-space: pre-wrap; min-height: 2.4em; padding: 8px 10px; border: 1px solid #bbb; border-radius: 6px; font-size: 10.5pt; }
-    .journal-feld__eingabe { border: 0; }
-    .journal-feld__eingabe :global(.journal-druck) { border-top: 0; }
-    .journal-skala__knoepfe span, .journal-check__skala label span { min-height: 22px; font-size: 9pt; }
-    .journal-lebensrad { grid-template-columns: 1fr 1fr; align-items: start; }
-    .journal-rad__fuellung { fill: #e3c04b; opacity: 1; }
-    .journal-skala__knoepfe input:checked + span, .journal-check__skala input:checked + span { background: #14201c !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .journal-wahl input:checked { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .journal-rad { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .journal-fragen, .journal-zweck { font-size: 9.5pt; }
+    @page { size: A4; margin: 18mm 17mm 20mm; }
+    @page { @bottom-center { content: counter(page); font-size: 8pt; color: #8a8a80; } }
+    :global(body > *:not(main)), .journal { display: none !important; }
+    :global(html), :global(body), :global(main) { background: #fff !important; }
+    .ausdruck { display: block; color: #14201c; font-family: var(--schrift-text); font-size: 10pt; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .ausdruck :global(.leer) { display: none !important; }
+
+    .a-deckblatt { min-height: 248mm; display: flex; flex-direction: column; break-after: page; }
+    .a-marke { width: 46mm; margin-bottom: 24mm; }
+    .a-label { font-size: 7.5pt; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700; color: #7a611b; margin: 0 0 3mm; }
+    .a-titel { font-family: var(--schrift-titel); font-size: 34pt; line-height: 1.05; font-weight: 500; margin: 0 0 5mm; max-width: 140mm; }
+    .a-titel em { font-style: italic; color: #b8952a; }
+    .a-datum { color: #4f5a55; margin: 0 0 12mm; }
+    .a-rad-block { display: grid; grid-template-columns: 1.7fr 1fr; gap: 4mm 7mm; align-items: center; margin-top: auto; padding: 8mm 8mm 9mm; background: #f4f1ea; border-radius: 6mm; }
+    .a-rad-titel { grid-column: 1 / -1; margin: 0; }
+    .rad--druck { max-width: none; }
+    .rad--druck .rad__name { font-size: 11.5px; }
+    .a-legende { list-style: none; margin: 0; padding: 0; display: grid; gap: 2mm; }
+    .a-legende li { display: grid; grid-template-columns: 4mm 1fr auto; align-items: center; gap: 3mm; padding-bottom: 1.8mm; border-bottom: 0.3pt solid #d9d6cb; }
+    .a-legende__punkt { width: 3.2mm; height: 3.2mm; border-radius: 50%; background: var(--farbe); }
+    .a-legende__wert { font-family: var(--schrift-titel); font-size: 12pt; font-variant-numeric: tabular-nums; }
+
+    .a-seite { break-before: page; }
+    .a-h2 { font-family: var(--schrift-titel); font-size: 22pt; line-height: 1.15; font-weight: 500; margin: 0 0 8mm; padding-bottom: 4mm; border-bottom: 0.6pt solid #14201c; }
+    .a-h3 { font-family: var(--schrift-titel); font-size: 13pt; font-weight: 500; margin: 0 0 3.5mm; break-after: avoid; }
+    .a-nr { color: #8a6e1f; font-style: italic; margin-right: 2mm; }
+    .a-uebung { margin: 0 0 8mm; }
+    .a-raster { display: grid; gap: 3.5mm 5mm; margin-bottom: 3.5mm; align-items: start; }
+    .a-raster--2 { grid-template-columns: 1fr 1fr; }
+    .a-raster--3 { grid-template-columns: 1fr 1fr 1fr; }
+    .a-feld { padding: 3.2mm 4mm; background: #fbfaf6; border: 0.4pt solid #d9d6cb; border-radius: 2.5mm; break-inside: avoid; margin-bottom: 3mm; }
+    .a-raster .a-feld { margin-bottom: 0; height: 100%; }
+    .a-feld__label { display: block; font-size: 7pt; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; color: #7a611b; margin: 0 0 1.5mm; }
+    .a-feld__text { margin: 0; white-space: pre-wrap; }
+    .a-fazit { background: #ece7db; border-color: #ece7db; }
+    .a-fazit .a-feld__text { font-family: var(--schrift-titel); font-style: italic; font-size: 11pt; }
+    .a-gefuehl strong { font-family: var(--schrift-titel); font-size: 11pt; font-weight: 600; }
+    .a-trenner { color: #b8952a; }
+    .a-saetze { display: grid; gap: 2.5mm; margin-bottom: 3mm; }
+    .a-satz { display: grid; grid-template-columns: 4mm 1fr auto; gap: 3mm; align-items: baseline; padding: 2.8mm 4mm; background: #fbfaf6; border: 0.4pt solid #d9d6cb; border-radius: 2.5mm; break-inside: avoid; }
+    .a-satz__marke { width: 3mm; height: 3mm; border-radius: 50%; border: 0.6pt solid #14201c; align-self: center; }
+    .a-satz__marke.ist-an { background: #e3c04b; border-color: #e3c04b; }
+    .a-satz__wert:not(:empty) { font-size: 8pt; padding: 0.6mm 2.5mm; border-radius: 99px; background: #ece7db; white-space: nowrap; }
+    .a-wenndann strong { font-weight: 700; color: #7a611b; }
+    .a-check { display: grid; gap: 2.5mm; }
+    .a-check__zeile { display: grid; grid-template-columns: 1fr auto; gap: 5mm; align-items: center; padding-bottom: 2.5mm; border-bottom: 0.3pt solid #d9d6cb; break-inside: avoid; }
+    .a-check__zeile p { margin: 0; }
+    .a-check__punkte { display: flex; gap: 1.6mm; }
+    .a-check__punkte span { width: 5.5mm; height: 5.5mm; border-radius: 50%; border: 0.5pt solid #c9c5b8; display: grid; place-items: center; font-size: 7pt; color: #8a8a80; }
+    .a-check__punkte span.ist-an { background: #14201c; border-color: #14201c; color: #fff; }
+
+    .a-kompass { padding: 9mm 10mm; background: #f4f1ea; border-radius: 6mm; }
+    .a-kompass .a-feld { background: #fff; }
+    .a-kompass .a-h2 { border-bottom-color: #b8952a; }
+    .a-punkte { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 1.6mm; }
+    .a-punkte :global(li) { padding: 0.8mm 3mm; border-radius: 99px; background: #ece7db; font-size: 9.5pt; }
+    .a-nummern { margin: 0; padding-left: 5mm; display: grid; gap: 1.6mm; }
+    .a-nummern :global(li)::marker { color: #8a6e1f; font-family: var(--schrift-titel); }
+    .a-leitsatz { background: #14201c !important; border-color: #14201c !important; color: #f4f1ea; }
+    .a-leitsatz .a-feld__label { color: #e3c04b; }
+    .a-leitsatz .a-feld__text { font-family: var(--schrift-titel); font-style: italic; font-size: 13pt; }
+    .a-fuss { margin-top: 10mm; padding-top: 3mm; border-top: 0.3pt solid #d9d6cb; font-size: 7.5pt; color: #8a8a80; }
   }
 </style>

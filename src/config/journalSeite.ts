@@ -12,7 +12,7 @@
 
 export type Feld =
   | { typ: 'text'; id: string; label: string; hilfe?: string; satzanfang?: string; zeilen?: number }
-  | { typ: 'zeile'; id: string; label: string; satzanfang?: string };
+  | { typ: 'zeile'; id: string; label: string; hilfe?: string; satzanfang?: string };
 
 export type Block =
   | { art: 'absatz'; text: string }
@@ -29,6 +29,10 @@ export type Block =
   | { art: 'monatsfragen' }
   | { art: 'selbstcheck' }
   | { art: 'fazit'; feld: Feld }
+  | { art: 'bezug'; titel: string; felder: { id: string; label: string; satzanfang?: string }[] }
+  | { art: 'satzwahl' }
+  | { art: 'werteliste' }
+  | { art: 'kalender' }
   | { art: 'weiter'; text: string };
 
 export type Uebung = { nr: string; titel: string; minuten: number; kurzweg?: boolean; bloecke: Block[] };
@@ -97,7 +101,7 @@ export const teile: Teil[] = [
     nr: 1,
     titel: 'Was dein Jahr dir gezeigt hat',
     kopf: 'Rückblick auf dein Jahr · rund 20 Minuten',
-    einleitung: ['Wir beginnen mit dem Blick zurück, damit du im neuen Jahr auf dem aufbaust, was dich schon getragen hat. Am Ende dieses Teils weißt du, was dir Kraft gegeben hat, was dich Kraft gekostet hat und was du mitnimmst.'],
+    einleitung: ['Wir beginnen mit dem Blick zurück, damit du im neuen Jahr auf dem aufbaust, was dir schon Kraft gegeben hat. Am Ende dieses Teils weißt du, was dir Kraft gegeben hat, was dich Kraft gekostet hat und was du beibehalten möchtest.'],
     uebungen: [
       {
         nr: '1.1',
@@ -111,7 +115,7 @@ export const teile: Teil[] = [
             art: 'felder',
             spalten: 2,
             felder: [
-              { typ: 'text', id: 'f001', label: 'Das trägt mich gerade am meisten' },
+              { typ: 'text', id: 'f001', label: 'Das läuft gerade am besten' },
               { typ: 'text', id: 'f002', label: 'Das kommt gerade am meisten zu kurz' },
             ],
           },
@@ -139,15 +143,15 @@ export const teile: Teil[] = [
       },
       {
         nr: '1.3',
-        titel: 'Was du mitnimmst und was hierbleibt',
+        titel: 'Was du beibehältst und was hierbleibt',
         minuten: 5,
         bloecke: [
-          { art: 'absatz', text: 'Schreib links auf, was du aus diesem Jahr mitnimmst. Rechts steht, was hierbleibt: eine Gewohnheit, eine Erwartung oder ein Satz über dich, den du nicht mit ins neue Jahr nehmen willst. So bekommt dein Abschied vom alten Jahr eine Richtung.' },
+          { art: 'absatz', text: 'Schreib links auf, was du im nächsten Jahr beibehalten möchtest. Rechts steht, was hierbleibt: eine Gewohnheit, eine Erwartung oder ein Satz über dich, den du nicht mit ins neue Jahr nehmen willst. So bekommt dein Abschied vom alten Jahr eine Richtung.' },
           {
             art: 'felder',
             spalten: 2,
             felder: [
-              { typ: 'text', id: 'f007', label: 'Das nehme ich mit ins neue Jahr' },
+              { typ: 'text', id: 'f007', label: 'Das möchte ich im nächsten Jahr beibehalten' },
               { typ: 'text', id: 'f008', label: 'Das lasse ich im alten Jahr' },
             ],
           },
@@ -200,6 +204,7 @@ export const teile: Teil[] = [
         kurzweg: true,
         bloecke: [
           { art: 'absatz', text: 'Ergänze die Satzanfänge. Jeder Satz beschreibt etwas, das du regelmäßig tust und das ein anderer Mensch beobachten könnte. Ein Beispiel: „Ich bin jemand, der um 22 Uhr das Handy weglegt.“ Schreib daneben den Wert, der hinter dem Satz steht, etwa Gelassenheit, Verbundenheit oder Mut.' },
+          { art: 'werteliste' },
           { art: 'whotobe' },
           { art: 'merke', text: '**Die Sollte-Probe.** Lies jeden Satz laut. Wenn er sich nach „sollte“ anfühlt oder nach dem, was andere von dir erwarten, streich ihn. So bleibt nur, was du selbst willst. Markier danach im Kreis links die drei Sätze, die dir am meisten bedeuten.' },
           { art: 'fazit', feld: { typ: 'text', id: 'f028', label: 'Dein Fazit', satzanfang: 'In 12 Monaten bin ich vor allem jemand, der …', zeilen: 2 } },
@@ -218,9 +223,10 @@ export const teile: Teil[] = [
         titel: 'Dein Weg rückwärts',
         minuten: 8,
         bloecke: [
-          { art: 'absatz', text: 'Wähle einen deiner drei Sätze, mit dem du anfängst. Ein Satz reicht für den Anfang, damit deine Kraft an einer Stelle ankommt. Die anderen beiden behältst du auf deiner Kompass-Seite im Blick.' },
+          { art: 'absatz', text: 'Wähle einen deiner drei Sätze aus Übung 2.3, mit dem du anfängst. Ein Satz reicht für den Anfang, damit deine Kraft an einer Stelle ankommt. Die anderen beiden behältst du auf deiner Kompass-Seite im Blick.' },
+          { art: 'satzwahl' },
           { art: 'rueckwaerts' },
-          { art: 'merke', text: 'Plane jede Etappe großzügiger, als es sich im ersten Moment anfühlt. Fast alle Vorhaben dauern länger als gedacht.' },
+          { art: 'merke', text: 'Plane für jede Etappe mehr Zeit ein, als es sich im ersten Moment anfühlt. Fast alle Vorhaben dauern länger als gedacht.' },
         ],
       },
       {
@@ -238,14 +244,14 @@ export const teile: Teil[] = [
               { typ: 'text', id: 'f035', label: 'Das steht mir zur Verfügung', hilfe: 'Zeit, Geld, Orte, Werkzeuge' },
             ],
           },
+          { art: 'fazit', feld: { typ: 'text', id: 'f038', label: 'Dein Fazit', satzanfang: 'Am meisten verlassen kann ich mich auf …', zeilen: 2 } },
           {
             art: 'felder',
             felder: [
               { typ: 'text', id: 'f036', label: 'Hier brauche ich Unterstützung, und von wem' },
-              { typ: 'text', id: 'f037', label: 'Dafür mache ich Platz: Das bekommt im neuen Jahr weniger Raum' },
+              { typ: 'text', id: 'f037', label: 'Das bekommt im neuen Jahr weniger Raum, damit mein Vorhaben Platz hat' },
             ],
           },
-          { art: 'fazit', feld: { typ: 'text', id: 'f038', label: 'Dein Fazit', satzanfang: 'Am meisten trägt mich …', zeilen: 2 } },
           { art: 'weiter', text: 'In Teil 4 planen wir die Wochen ein, in denen es hakt.' },
         ],
       },
@@ -266,8 +272,8 @@ export const teile: Teil[] = [
             art: 'felder',
             spalten: 2,
             felder: [
-              { typ: 'text', id: 'f039', label: 'Ein äußeres Hindernis', hilfe: 'volle Wochen, Krankheitstage, Schulferien' },
-              { typ: 'text', id: 'f040', label: 'Ein inneres Hindernis', hilfe: 'ein Gedanke, eine Gewohnheit, ein Gefühl' },
+              { typ: 'text', id: 'f039', label: 'Ein äußeres Hindernis', hilfe: 'zum Beispiel volle Wochen, Krankheitstage, Schulferien' },
+              { typ: 'text', id: 'f040', label: 'Ein inneres Hindernis', hilfe: 'zum Beispiel ein Gedanke, eine Gewohnheit, ein Gefühl' },
             ],
           },
         ],
@@ -286,14 +292,13 @@ export const teile: Teil[] = [
         titel: 'Deine Mindestversion',
         minuten: 2,
         bloecke: [
-          {
-            art: 'felder',
-            spalten: 2,
-            felder: [
-              { typ: 'text', id: 'f045', label: 'Die kleinste Version meines Vorhabens, die ich auch in einer schlechten Woche schaffe' },
-              { typ: 'text', id: 'f046', label: 'Mein Beleg aus diesem Jahr: Dieser Moment aus Teil 1 zeigt, dass ich so etwas schon geschafft habe' },
-            ],
-          },
+          // Erläuterung neu (Christine, 16.12.2026: Vorhaben und Beleg nutzerfreundlich erklären), Vorschlag
+          { art: 'absatz', text: 'Dein Vorhaben ist der Satz, mit dem du in Übung 3.1 anfängst, mit deinem Plan für die nächsten vier Wochen. Die Mindestversion ist seine kleinste Form: das, was du auch in einer vollen oder schwachen Woche noch schaffst. So reißt der Faden nicht ab, und du musst nach einer schwierigen Woche nicht von vorn beginnen.' },
+          { art: 'bezug', titel: 'Dein Vorhaben aus Übung 3.1', felder: [{ id: 'f029', label: 'Mit diesem Satz fange ich an' }, { id: 'f032', label: 'Die nächsten vier Wochen' }] },
+          { art: 'felder', felder: [{ typ: 'text', id: 'f045', label: 'Meine Mindestversion', hilfe: 'Die kleinste Version meines Vorhabens, die ich auch in einer schlechten Woche schaffe', zeilen: 2 }] },
+          { art: 'absatz', text: 'Schau zum Schluss in Übung 1.2 unter „Darauf bin ich stolz“: Welcher Moment aus diesem Jahr zeigt dir, dass du so etwas schon einmal geschafft hast?' },
+          { art: 'bezug', titel: 'Aus Übung 1.2', felder: [{ id: 'f003', label: 'Darauf bin ich stolz' }] },
+          { art: 'felder', felder: [{ typ: 'text', id: 'f046', label: 'Mein Beleg aus diesem Jahr', hilfe: 'Dieser Moment zeigt, dass ich so etwas schon geschafft habe', zeilen: 2 }] },
         ],
       },
     ],
@@ -338,6 +343,7 @@ export const teile: Teil[] = [
         bloecke: [
           { art: 'absatz', text: 'Trag dir für den letzten Sonntag jedes Monats 15 Minuten ein. Mit deiner Kompass-Seite beantwortest du dann drei Fragen.' },
           { art: 'monatsfragen' },
+          { art: 'kalender' },
         ],
       },
       {
@@ -383,6 +389,32 @@ export const grundlagen = {
   ],
 };
 
+/**
+ * Werte zur Orientierung, wortgleich aus dem Workbook (Lesefassung Band 1 final V46, Blatt 29 und 30;
+ * in der App unter content/stationen/07-kompass/deine-werte.md). Auf der Website ergänzt am 16.12.2026
+ * (Christine: „Wo kommen die Werte her? Es gibt noch keine Orientierungsliste wie im Workbook.“).
+ */
+export const werteliste = {
+  titel: 'Werte zur Orientierung',
+  gruppen: [
+    ['Selbstbestimmung und Freiheit', 'Autonomie · Selbstbestimmung · Freiheit · Unabhängigkeit · Eigenverantwortung · Gestaltungsspielraum'],
+    ['Beziehungen und Zugehörigkeit', 'Liebe · Nähe · Verbundenheit · Zugehörigkeit · Familie · Freundschaft · Vertrauen · Loyalität · Gemeinschaft'],
+    ['Sicherheit und Stabilität', 'Sicherheit · Stabilität · Verlässlichkeit · Ordnung · Beständigkeit · Schutz · Ruhe · Gelassenheit'],
+    ['Wachstum und Entfaltung', 'Wachstum · Lernen · Entwicklung · Neugier · Herausforderung · Meisterschaft · Entfaltung · Selbstverwirklichung'],
+    ['Erfolg und Anerkennung', 'Erfolg · Leistung · Ambition · Kompetenz · Anerkennung · Wertschätzung · Status · Prestige · Respekt'],
+    ['Einfluss und Wohlstand', 'Einfluss · Wirksamkeit · Verantwortung · Führung · Macht · Wohlstand · finanzieller Erfolg · materieller Komfort · Unabhängigkeit von Geldsorgen'],
+    ['Freude und Genuss', 'Freude · Genuss · Vergnügen · Leichtigkeit · Lebenslust · Sinnlichkeit · Spiel · Humor'],
+    ['Kreativität und Ausdruck', 'Kreativität · Ausdruck · Schönheit · Ästhetik · Originalität · Inspiration · Gestaltung'],
+    ['Abenteuer und Freiheit vom Gewohnten', 'Abenteuer · Mut · Risiko · Herausforderung · Abwechslung · Vielfalt · Entdeckung · Bewegung · Spannung'],
+    ['Beitrag und Haltung', 'Sinn · Beitrag · Gerechtigkeit · Fairness · Ehrlichkeit · Integrität · Mitgefühl · Hilfsbereitschaft · Verbundenheit mit anderen'],
+    ['Gesundheit und Lebensweise', 'Gesundheit · Kraft · Vitalität · Natur · Einfachheit · Achtsamkeit · Ausgeglichenheit · Nachhaltigkeit'],
+    ['Sinn, Glaube und innere Orientierung', 'Spiritualität · Glaube · Transzendenz · innerer Frieden · Dankbarkeit · Verbundenheit · Lebensphilosophie'],
+  ].map(([gruppe, werte]) => ({ gruppe, werte: werte.split(' · ') })),
+};
+
+/** Farben der neun Bereiche im Lebensrad, wie in der App „Try a Life“ (src/features/karte/Lebensrad.tsx, Entscheidung 02.11.2026) */
+export const radFarben = ['#F2C12E', '#EE9B2F', '#E46F2E', '#D2483A', '#B83A55', '#A8487F', '#85479A', '#61509E', '#44589F'];
+
 /** Neue Bedien- und Hinweistexte (Vorschläge vom 16.12.2026, Freigabe durch Christine offen) */
 export const ui = {
   seitentitel: 'Dein Journal direkt ausfüllen',
@@ -407,4 +439,28 @@ export const ui = {
   schlussTitel: 'Dein Journal ist fertig',
   schlussText: 'Sichere es jetzt als PDF, dann hast du alles beisammen, auch wenn dein Browser die Antworten irgendwann löscht.',
   pdfLink: 'Lieber als PDF zum Ausdrucken oder fürs Tablet? Die Links stehen in deiner E-Mail.',
+  wertelisteKnopf: 'Werte zur Orientierung anzeigen',
+  wertelisteHinweis: 'Wähle Werte, die zu deinem Satz passen, oder nimm ein eigenes Wort.',
+  satzwahlTitel: 'Deine Sätze aus Übung 2.3',
+  satzwahlHinweis: 'Tippe auf einen Satz, um ihn zu übernehmen.',
+  satzwahlLeer: 'Hier erscheinen deine Sätze, sobald du in Übung 2.3 welche geschrieben hast.',
+  bezugLeer: 'noch nichts eingetragen',
+  /** 6.2: Titel und Begründung des Kalendereintrags (Christine: passenden Titel vorschlagen, besser erläutern, wieso) */
+  kalenderTitel: 'Kompass-Termin: 15 Minuten für mein Jahr',
+  kalenderWarum:
+    'Warum dieser Termin? Im Alltag verschiebt sich vieles unbemerkt. In diesen 15 Minuten schaust du auf deine Kompass-Seite und prüfst, ob deine Wochen noch zu deinem Bild passen. Kleine Abweichungen fallen so früh auf, solange du sie leicht korrigieren kannst.',
+  kalenderKnopf: 'Zwölf Termine in meinen Kalender laden',
+  kalenderHinweis: 'Jeweils am letzten Sonntag des Monats um 19 Uhr, 15 Minuten. Die Uhrzeit kannst du danach in deinem Kalender ändern.',
+  kalenderNotiz: 'Schau auf deine Kompass-Seite und beantworte drei Fragen: Was hat diesen Monat funktioniert? Wo bin ich abgewichen, und war das eine bewusste Entscheidung? Was passe ich für den nächsten Monat an?',
+  ausdruckTitel: 'Mein Jahresabschluss-Journal',
+  ausdruckDatum: 'Ausgefüllt am',
+  kompassQuelle: {
+    werte: 'die Werte hinter deinen drei wichtigsten Sätzen aus Übung 2.3',
+    gefuehl: 'deine drei Wörter aus Übung 2.2',
+    saetze: 'deine drei markierten Sätze aus Übung 2.3',
+    anfang: 'dein Satz aus Übung 3.1',
+    verlassen: 'dein Fazit aus Übung 3.2',
+    hakt: 'dein erster Wenn-dann-Plan aus Übung 4.2',
+    leitsatz: 'dein Fazit aus Übung 2.3',
+  },
 };
