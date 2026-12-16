@@ -54,7 +54,8 @@ export const site = {
  * Gilt für das robots-Meta-Tag in Base.astro und für die Sitemap.
  */
 /** /partner/: Infoseite für eingeladene Affiliates, nur über den Link aus der Einladung (freigegeben von Christine, 09.12.2026) */
-export const ohneSuche = ['/danke/', '/404', '/partner/'] as const;
+/** /journal/ausfuellen/: das Journal zum Ausfüllen im Browser, nur über den Link in Journal-Mail 1 (neu 16.12.2026) */
+export const ohneSuche = ['/danke/', '/404', '/partner/', '/journal/ausfuellen/'] as const;
 
 export function inDerSuche(pfad: string): boolean {
   return !ohneSuche.some((anfang) => pfad.startsWith(anfang));
@@ -79,6 +80,8 @@ export const seiten = {
   tryALife: '/try-a-life/',
   /** Landingpage des kostenlosen Jahresabschluss-Journals (neu 11.11.2026). Ziel des Links in der Instagram-Bio, Adresse nicht ändern. */
   journal: '/journal/',
+  /** Das Journal zum Ausfüllen direkt im Browser, Ziel des Links „Direkt am Handy ausfüllen“ in Journal-Mail 1 (neu 16.12.2026). Adresse nicht ändern. */
+  journalAusfuellen: '/journal/ausfuellen/',
   /** Übersicht aller Angebote, Journal und Try a Life zuerst (neu 16.11.2026). Ziel des Menüpunkts „Angebote“. */
   angebote: '/angebote/',
   /** Ratgeber mit Artikeln; Artikel liegen unter /ratgeber/<slug>/ (Quelltexte in src/ratgeber/) */
