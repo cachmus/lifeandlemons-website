@@ -48,7 +48,7 @@ const fragen = [
   },
   {
     frage: 'In welchem Format bekomme ich das Journal?',
-    antwort: 'Als PDF in drei Fassungen: fürs Tablet, als Druck-PDF oder am Desktop.',
+    antwort: 'Du füllst es direkt im Browser aus, ohne Download. Deine Antworten bleiben auf deinem Gerät. Zusätzlich bekommst du es als PDF zum Ausdrucken, fürs Tablet oder zum Ausfüllen am Laptop.',
   },
   {
     frage: 'Ich habe keine Bestätigungsmail bekommen. Was nun?',
@@ -71,14 +71,14 @@ const teile = [
 <Base
   title="Jahresrückblick: Wer will ich in 12 Monaten sein?"
   markeImTitel={false}
-  description="Kostenloses Journal für deinen persönlichen Jahresrückblick: Finde heraus, was dir im neuen Jahr wichtig ist, und plane einen ersten Schritt. PDF, 17 Seiten."
+  description="Kostenloses Journal für deinen persönlichen Jahresrückblick: Finde heraus, was dir im neuen Jahr wichtig ist, und plane einen ersten Schritt. Direkt im Browser ausfüllen oder als PDF."
   daten={[journalDaten(cover.src), faqDaten(fragen)]}
   seite={{ felder: { mainEntity: { '@id': ids.journal } } }}
 >
   <section class="kopf-abschnitt">
     <div class="container kopf">
       <div class="kopf__text">
-        <p class="label">Kostenlos · 17 Seiten als PDF</p>
+        <p class="label">Kostenlos · direkt im Browser ausfüllen</p>
         <h1>Wer will ich in 12 Monaten <span class="pivot">sein</span>?</h1>
         <p class="einleitung">
           Wieder ein Jahr vorbei, und die Vorsätze vom Januar sind längst vergessen? Mit diesem Journal findest du heraus, was dir im
@@ -106,7 +106,7 @@ const teile = [
     label="Kostenlos anfordern"
     titel="Hol dir dein"
     pivot="Journal"
-    text="Trag deine E-Mail-Adresse ein und bestätige kurz deine Anmeldung. Direkt danach liegt dein Journal mit allen drei Fassungen in deinem Postfach, als Geschenk von mir."
+    text="Trag deine E-Mail-Adresse ein und bestätige kurz deine Anmeldung. Direkt danach liegt der Link zu deinem Journal in deinem Postfach, als Geschenk von mir."
   />
 
   <section class="abschnitt" aria-labelledby="kennst-titel">
@@ -176,8 +176,8 @@ const teile = [
           <p>Der Kurzweg führt dich mit vier Übungen in rund 35 Minuten von deinem Rückblick bis zu deinem ersten Schritt.</p>
         </div>
         <div class="karte">
-          <p class="label">Drei Fassungen</p>
-          <p>Du bekommst das Journal zum Ausfüllen auf dem Tablet, zum Ausdrucken und zum Tippen direkt am Bildschirm.</p>
+          <p class="label">Direkt im Browser</p>
+          <p>Du füllst das Journal ohne Download direkt im Browser aus, am Handy, Tablet oder Laptop. Am Ende sicherst du alles als PDF. Wer lieber auf Papier schreibt, bekommt es zusätzlich als PDF zum Ausdrucken.</p>
         </div>
       </div>
     </div>

@@ -281,7 +281,7 @@ export function journalDaten(cover: string): Knoten {
     '@id': ids.journal,
     name: 'Wer will ich in 12 Monaten sein? Das Jahresabschluss-Journal',
     description:
-      'Journal für deinen persönlichen Jahresrückblick mit Ausblick: Rückblick, Who-to-be-Liste, Rückwärtsplanung, Wenn-dann-Pläne und ein erster Schritt. 17 Seiten als PDF.',
+      'Journal für deinen persönlichen Jahresrückblick mit Ausblick: Rückblick, Who-to-be-Liste, Rückwärtsplanung, Wenn-dann-Pläne und ein erster Schritt. Direkt im Browser ausfüllen oder als PDF mit 17 Seiten.',
     url: adresse(seiten.journal),
     image: adresse(cover),
     inLanguage: 'de-DE',
