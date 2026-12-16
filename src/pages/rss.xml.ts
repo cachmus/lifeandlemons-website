@@ -4,6 +4,8 @@
  * ein Bild: Das Aufmacherbild aus src/config/ratgeber.ts wird als JPG im Hochformat ausgeliefert (1000 px breit).
  * Seit 15.12.2026 kann ein Artikel unter `pin` im Frontmatter eigenen Titel, eigene Beschreibung und eigenes Pin-Bild haben;
  * der Feed nimmt dann diese Angaben (Festlegung vom 08.12.2026, Christine).
+ * Seit 16.12.2026 stehen nur Artikel der letzten 14 Tage (nach `veroeffentlicht`, gerechnet ab dem Build) im Feed:
+ * Pinterest hatte aus älteren Einträgen ein zweites Mal Pins gemacht, und für neue Pins braucht es nur neue Artikel (Christine).
  * Ohne zusätzliches Paket gebaut (Hinweis in CLAUDE.md zu neuen Abhängigkeiten).
  */
 import type { APIRoute } from 'astro';
@@ -20,9 +22,14 @@ const xml = (text: string) =>
 /** Datum im Format von RFC 822, wie RSS es verlangt; Artikel gelten ab 8 Uhr deutscher Zeit */
 const rssDatum = (iso: string) => new Date(`${iso}T08:00:00+01:00`).toUTCString();
 
+/** Wie lange ein Artikel im Feed bleibt */
+const FEED_TAGE = 14;
+
 export const GET: APIRoute = async () => {
+  const stichtag = Date.now() - FEED_TAGE * 24 * 60 * 60 * 1000;
+  const neue = artikel.filter((a) => new Date(`${a.veroeffentlicht}T00:00:00+01:00`).getTime() >= stichtag);
   const eintraege = await Promise.all(
-    artikel.map(async (a) => {
+    neue.map(async (a) => {
       const link = adresse(artikelPfad(a.slug));
       const titel = a.pin?.titel ?? a.titel;
       const beschreibung = a.pin?.beschreibung ?? a.beschreibung;

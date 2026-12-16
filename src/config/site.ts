@@ -54,7 +54,8 @@ export const site = {
  * Gilt für das robots-Meta-Tag in Base.astro und für die Sitemap.
  */
 /** /partner/: Infoseite für eingeladene Affiliates, nur über den Link aus der Einladung (freigegeben von Christine, 09.12.2026) */
-export const ohneSuche = ['/danke/', '/404', '/partner/'] as const;
+/** /journal/ausfuellen/: das Journal zum Ausfüllen im Browser, nur über den Link in Journal-Mail 1 (neu 16.12.2026) */
+export const ohneSuche = ['/danke/', '/404', '/partner/', '/journal/ausfuellen/'] as const;
 
 export function inDerSuche(pfad: string): boolean {
   return !ohneSuche.some((anfang) => pfad.startsWith(anfang));
@@ -79,6 +80,8 @@ export const seiten = {
   tryALife: '/try-a-life/',
   /** Landingpage des kostenlosen Jahresabschluss-Journals (neu 11.11.2026). Ziel des Links in der Instagram-Bio, Adresse nicht ändern. */
   journal: '/journal/',
+  /** Das Journal zum Ausfüllen direkt im Browser, Ziel des Links „Direkt am Handy ausfüllen“ in Journal-Mail 1 (neu 16.12.2026). Adresse nicht ändern. */
+  journalAusfuellen: '/journal/ausfuellen/',
   /** Übersicht aller Angebote, Journal und Try a Life zuerst (neu 16.11.2026). Ziel des Menüpunkts „Angebote“. */
   angebote: '/angebote/',
   /** Ratgeber mit Artikeln; Artikel liegen unter /ratgeber/<slug>/ (Quelltexte in src/ratgeber/) */
@@ -237,23 +240,15 @@ export function anfrageLink(betreff: string, text?: string): string {
 }
 
 /**
- * Einwilligung in die Messung. Seit 20.11.2026 gilt sie gemeinsam für HeyCatch (Nutzung, src/scripts/analytics.ts)
- * und für die Leistungsmessung von Netlify. Der Hinweis erscheint immer, solange keine gültige Entscheidung gespeichert ist.
+ * Keine Messung auf der Website (Christine, 07.12.2026): HeyCatch ist gekündigt und läuft am 17.12.2026 aus,
+ * den Hinweis zur Einwilligung gibt es nicht mehr. Davor: HeyCatch und Netlify-Messung nur mit Einwilligung (20.11. und 19.10.2026).
  *
- * Leistungsmessung von Netlify („Real User Monitoring“), nur mit Einwilligung (entschieden 19.10.2026).
- *
- * Netlify fügt das Messskript auf der Live-Seite selbst ein, die Website kann das Laden nicht verhindern.
- * Deshalb hält ein kleines Skript im <head> (Base.astro) jede Übertragung an `host` zurück, bis die Besucherin
- * im Hinweis „Zulassen“ gewählt hat. Ohne Einwilligung verlässt keine Messung den Browser.
- *
- * Geprüft am 19.10.2026: Das Skript sendet Seitenadresse, Betriebssystem, Bildschirmgröße und Ladezeiten
- * an `host`, setzt keine Cookies und speichert nichts im Browser. Ändert Netlify die Zieladresse,
- * muss `host` angepasst werden, sonst greift die Sperre nicht.
+ * Netlify fügt das Skript seiner Leistungsmessung („Real User Monitoring“) auf der Live-Seite selbst ein, solange sie im
+ * Netlify-Dashboard eingeschaltet ist. Ein kleines Skript im <head> (Base.astro) verwirft deshalb jede Übertragung an `host`.
+ * Ändert Netlify die Zieladresse, muss `host` angepasst werden. Am sichersten ist, die Messung im Dashboard abzuschalten.
  */
 export const messung = {
   host: 'ingesteer.services-prod.nsvcs.net',
-  /** Hier merkt sich der Browser die Entscheidung („ja:<Zeitpunkt>“ oder „nein:<Zeitpunkt>“) */
-  speicherSchluessel: 'lifeandlemons-einwilligung-messung',
-  /** Nach dieser Zeit wird erneut gefragt */
-  gueltigTage: 365,
+  /** Hier lag bis Dezember 2026 die Entscheidung zur Messung; wird beim nächsten Besuch gelöscht */
+  alterSpeicherSchluessel: 'lifeandlemons-einwilligung-messung',
 } as const;
