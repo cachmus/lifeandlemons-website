@@ -26,6 +26,26 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
 
+# Journal-PDFs als Download ausliefern: Am Handy landet die Datei so im Download-Ordner und lässt sich
+# ausfüllen und speichern. In der Ansicht direkt aus dem Browser ging das nicht (Christine, 16.12.2026).
+[[headers]]
+  for = "/downloads/jahresabschluss-journal-ausfuellbar.pdf"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Content-Disposition = "attachment; filename=\"jahresabschluss-journal-ausfuellbar.pdf\""
+
+[[headers]]
+  for = "/downloads/jahresabschluss-journal-tablet.pdf"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Content-Disposition = "attachment; filename=\"jahresabschluss-journal-tablet.pdf\""
+
+[[headers]]
+  for = "/downloads/jahresabschluss-journal-druck.pdf"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Content-Disposition = "attachment; filename=\"jahresabschluss-journal-druck.pdf\""
+
 # ---------------------------------------------------------------------------
 # Eine Adresse für Suchmaschinen: Die Netlify-Adresse leitet auf www weiter (entschieden 30.10.2026).
 # Vorschauen (deploy-preview-…--lifeandlemons.netlify.app) sind davon nicht betroffen.
