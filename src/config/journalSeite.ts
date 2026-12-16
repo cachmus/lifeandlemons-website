@@ -7,7 +7,7 @@
  * „Inhalt“ unten auf jeder Seite) und die Seite „Wie es weitergehen kann“ mit Preisen (Preise nur in angebote.ts).
  * Die Feldnamen entsprechen den Feldern der ausfüllbaren PDF (f001 …), damit beide Fassungen dieselbe Ordnung haben.
  *
- * `ui`: neue Bedien- und Hinweistexte für die Seite, Vorschläge vom 16.12.2026, Freigabe durch Christine offen.
+ * `ui`: neue Bedien- und Hinweistexte für die Seite. Diese und alle Änderungen am Journaltext freigegeben von Christine am 16.12.2026.
  */
 
 export type Feld =
@@ -292,7 +292,7 @@ export const teile: Teil[] = [
         titel: 'Deine Mindestversion',
         minuten: 2,
         bloecke: [
-          // Erläuterung neu (Christine, 16.12.2026: Vorhaben und Beleg nutzerfreundlich erklären), Vorschlag
+          // Erläuterung neu (Christine, 16.12.2026: Vorhaben und Beleg nutzerfreundlich erklären), freigegeben 16.12.2026
           { art: 'absatz', text: 'Dein Vorhaben ist der Satz, mit dem du in Übung 3.1 anfängst, mit deinem Plan für die nächsten vier Wochen. Die Mindestversion ist seine kleinste Form: das, was du auch in einer vollen oder schwachen Woche noch schaffst. So reißt der Faden nicht ab, und du musst nach einer schwierigen Woche nicht von vorn beginnen.' },
           { art: 'bezug', titel: 'Dein Vorhaben aus Übung 3.1', felder: [{ id: 'f029', label: 'Mit diesem Satz fange ich an' }, { id: 'f032', label: 'Die nächsten vier Wochen' }] },
           { art: 'felder', felder: [{ typ: 'text', id: 'f045', label: 'Meine Mindestversion', hilfe: 'Die kleinste Version meines Vorhabens, die ich auch in einer schlechten Woche schaffe', zeilen: 2 }] },
@@ -415,7 +415,7 @@ export const werteliste = {
 /** Farben der neun Bereiche im Lebensrad, wie in der App „Try a Life“ (src/features/karte/Lebensrad.tsx, Entscheidung 02.11.2026) */
 export const radFarben = ['#F2C12E', '#EE9B2F', '#E46F2E', '#D2483A', '#B83A55', '#A8487F', '#85479A', '#61509E', '#44589F'];
 
-/** Neue Bedien- und Hinweistexte (Vorschläge vom 16.12.2026, Freigabe durch Christine offen) */
+/** Neue Bedien- und Hinweistexte (freigegeben von Christine, 16.12.2026) */
 export const ui = {
   seitentitel: 'Dein Journal direkt ausfüllen',
   beschreibung: 'Das Jahresabschluss-Journal „Wer will ich in 12 Monaten sein?“ zum Ausfüllen direkt im Browser, am Handy, Tablet oder Laptop.',
