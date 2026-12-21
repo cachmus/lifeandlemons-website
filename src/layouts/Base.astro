@@ -8,6 +8,7 @@ import BewertungsHinweis from '../components/BewertungsHinweis.astro';
 import Logo from '../components/Logo.astro';
 import Hinweisleiste from '../components/Hinweisleiste.astro';
 import PartnerWeitergabe from '../components/PartnerWeitergabe.astro';
+import HerkunftWeitergabe from '../components/HerkunftWeitergabe.astro';
 
 interface Props {
   /** Seitentitel ohne Markenname; auf der Startseite der vollständige Titel */
@@ -192,6 +193,7 @@ if (!g.__angeboteGeprueft) {
     </footer>
 
     <PartnerWeitergabe />
+    <HerkunftWeitergabe />
 
     <script>
       import { starteBewegung } from '../scripts/bewegung';
