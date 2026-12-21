@@ -14,6 +14,9 @@
  * Partnerprogramm (ergänzt am 09.12.2026, ENTWURF, fachlich zu prüfen): src/components/PartnerWeitergabe.astro hängt `aff` und `cam`
  * aus der Adresse an Bestell- und interne Links; keine Cookies, kein Web-Speicher, kein externes Skript.
  *
+ * Herkunft der Käufe (ergänzt am 21.12.2026, ENTWURF, fachlich zu prüfen): src/components/HerkunftWeitergabe.astro hängt UTM-Angaben
+ * aus der Adresse oder den Namen der verweisenden Website als `ds24tr` an Bestell- und interne Links; keine Cookies, kein Web-Speicher.
+ *
  * Web-App Try a Life (ergänzt am 18.11.2026, ENTWURF, fachlich zu prüfen), Stand des Codes in cachmus/lifeandlemons-spiel:
  * - Hosting: Cloudflare Worker unter tryalife.lifeandlemons.de (wrangler.jsonc); Cloudflare nach EU-US DPF zertifiziert (Cloudflare Trust Hub, GDPR).
  * - Einträge nur auf dem Gerät (IndexedDB, Rettungskopie im localStorage); verlassen es nur durch Handlungen der Nutzerin
@@ -137,6 +140,14 @@ import { site } from '../config/site';
         an die Bestellbuttons und an die Links innerhalb der Website an, damit Digistore24 einen Kauf der richtigen Person zuordnen kann. Dabei
         speichert meine Website nichts in deinem Browser. Rechtsgrundlage ist mein berechtigtes Interesse, Provisionen richtig abzurechnen
         (Artikel 6 Absatz 1 Buchstabe f DSGVO). Wie Digistore24 die Zuordnung vornimmt, steht in der Datenschutzerklärung von Digistore24.
+      </p>
+      <!-- Ergänzt am 21.12.2026 (HerkunftWeitergabe, Herkunft der Käufe). Fachlich zu prüfen. -->
+      <p>
+        Damit ich sehe, über welche Wege Menschen meine Produkte kaufen, hängt meine Website außerdem eine kurze Herkunftsangabe an die
+        Bestellbuttons und an die Links innerhalb der Website. Das ist entweder die Kampagnenangabe aus dem Link, über den du gekommen bist,
+        zum Beispiel „newsletter“ oder „pinterest“, oder der Name der Website, von der du kamst, zum Beispiel „google“. Digistore24 zeigt mir
+        diese Angabe zusammen mit der Bestellung. Dabei speichert meine Website nichts in deinem Browser. Rechtsgrundlage ist mein berechtigtes
+        Interesse, zu verstehen, welche Wege zu meinen Angeboten funktionieren (Artikel 6 Absatz 1 Buchstabe f DSGVO).
       </p>
       <p>
         Von Digistore24 erhalte ich die Angaben, die ich brauche, um meine Leistung zu erbringen: deinen Namen, deine E-Mail-Adresse und was

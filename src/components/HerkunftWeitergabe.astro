@@ -1,0 +1,97 @@
+---
+/**
+ * Herkunft der Käufe (Aufgabe #112, umgesetzt am 21.12.2026 auf Christines „Ja“).
+ *
+ * Gibt an das Bestellformular von Digistore24 weiter, über welchen Weg jemand auf die Website gekommen ist, damit der Kauf unter
+ * Berichte > Transaktionen (Spalten UTM-Quelle, UTM-Medium, UTM-Kampagne, UTM-Inhalt, UTM-Begriff, Trackingkey) zuzuordnen ist.
+ * Parameter laut Digistore24-Hilfe: `ds24tr` als Trackingkey für Vendoren, nur Buchstaben und Ziffern; UTM-Parameter am Bestellformular
+ * (help.digistore24.com, Artikel 24293289815185 und 24293234487313, abgerufen am 21.12.2026).
+ *
+ * So funktioniert es:
+ * - Steht eine Kampagnenangabe in der Adresse (utm_source, utm_medium, utm_campaign, utm_content, utm_term), wird sie unverändert
+ *   weitergegeben. `ds24tr` ist dann utm_source, nur aus Buchstaben und Ziffern (etwa „newsletter“, „pinterest“).
+ * - Ohne Kampagnenangabe nimmt das Skript beim ersten Aufruf die Website, von der jemand kam (nur den Namen, etwa „pinterest“, „google“,
+ *   „instagram“), als `ds24tr`. Ohne Herkunft (direkt eingetippt, Lesezeichen) passiert nichts.
+ * - Die Angaben werden an alle Links zum Bestellformular und an alle internen Links angehängt, damit sie auch nach mehreren gelesenen
+ *   Seiten ankommen. Das Journal-Formular liest die UTM-Angaben aus der Adresse und füllt damit auch auf späteren Seiten QUELLE.
+ *
+ * Kein externes Skript, keine Cookies, nichts im Browser gespeichert. Schon vorhandene Angaben in einem Link werden nicht überschrieben.
+ * Beschrieben in der Datenschutzerklärung, Abschnitt „Bestellungen über Digistore24“ (ENTWURF, fachlich zu prüfen).
+ */
+---
+
+<script is:inline>
+  (function () {
+    var adresse = new URLSearchParams(window.location.search);
+    var muster = /^[A-Za-z0-9_.-]{1,64}$/;
+    var namen = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+    var angaben = {};
+    var vorhanden = false;
+
+    for (var i = 0; i < namen.length; i++) {
+      var wert = adresse.get(namen[i]);
+      if (wert && muster.test(wert)) {
+        angaben[namen[i]] = wert;
+        vorhanden = true;
+      }
+    }
+
+    function nurBuchstabenUndZiffern(text) {
+      return String(text || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 40);
+    }
+
+    var schluessel = nurBuchstabenUndZiffern(adresse.get('ds24tr'));
+    if (!schluessel && vorhanden && angaben.utm_source) schluessel = nurBuchstabenUndZiffern(angaben.utm_source);
+    if (!schluessel && !vorhanden && document.referrer) {
+      try {
+        var herkunft = new URL(document.referrer).hostname.replace(/^www\./, '');
+        if (herkunft && herkunft !== window.location.hostname.replace(/^www\./, '')) {
+          var bekannt = ['pinterest', 'instagram', 'facebook', 'google', 'bing', 'duckduckgo', 'ecosia', 'linkedin', 'chatgpt', 'perplexity'];
+          schluessel = '';
+          for (var b = 0; b < bekannt.length; b++) {
+            if (herkunft.indexOf(bekannt[b]) !== -1) schluessel = bekannt[b];
+          }
+          if (!schluessel) schluessel = nurBuchstabenUndZiffern(herkunft.split('.').slice(-2, -1)[0] || herkunft);
+        }
+      } catch (e) {
+        schluessel = '';
+      }
+    }
+
+    if (!vorhanden && !schluessel) return;
+    var bestellformular = /(^|\.)(checkout-ds24|digistore24)\.com$/;
+
+    function ergaenze(link) {
+      var href = link.getAttribute('href');
+      if (!href || href.charAt(0) === '#' || /^(mailto|tel|javascript):/i.test(href)) return;
+      var ziel;
+      try {
+        ziel = new URL(href, window.location.href);
+      } catch (e) {
+        return;
+      }
+      var intern = ziel.origin === window.location.origin && ziel.pathname.indexOf('/downloads/') !== 0 && !/\.[a-z0-9]{2,4}$/i.test(ziel.pathname);
+      if (!intern && !bestellformular.test(ziel.hostname)) return;
+      var geaendert = false;
+      for (var n in angaben) {
+        if (!ziel.searchParams.has(n)) {
+          ziel.searchParams.set(n, angaben[n]);
+          geaendert = true;
+        }
+      }
+      if (schluessel && !ziel.searchParams.has('ds24tr')) {
+        ziel.searchParams.set('ds24tr', schluessel);
+        geaendert = true;
+      }
+      if (geaendert) link.setAttribute('href', ziel.href);
+    }
+
+    function alle() {
+      var links = document.querySelectorAll('a[href]');
+      for (var i = 0; i < links.length; i++) ergaenze(links[i]);
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', alle);
+    else alle();
+  })();
+</script>
